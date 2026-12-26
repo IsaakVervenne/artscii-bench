@@ -66,7 +66,8 @@ export const MODEL_NAME_PATTERNS: readonly string[] = [
   'moonshot ?ai',
   'kiro',
   'cohere',
-  `phi-\\d+${ID}`,
+  // `phi-\\d+` and then ID, written so that the two never compete for the same digits.
+  'phi-(?:\\d\\d[a-z0-9]*|\\d)(?:[-_.][a-z0-9]+)*',
 ];
 
 const NAMES = new RegExp(
@@ -91,18 +92,19 @@ export function stripSource(html: string): Stripped {
   let comments = 0;
   let metas = 0;
   let names = 0;
-  const text = html
-    .replace(COMMENTS, () => {
-      comments++;
-      return '';
-    })
-    .replace(META, () => {
-      metas++;
-      return '';
-    })
-    .replace(NAMES, () => {
-      names++;
-      return REDACTED;
-    });
+  const uncommented = html.replace(COMMENTS, () => {
+    comments++;
+    return '';
+  });
+  // Nothing after the last `>` closes, and looking for a `>` from every `<meta` there takes quadratic time.
+  const closed = uncommented.lastIndexOf('>') + 1;
+  const withoutMeta = uncommented.slice(0, closed).replace(META, () => {
+    metas++;
+    return '';
+  });
+  const text = (withoutMeta + uncommented.slice(closed)).replace(NAMES, () => {
+    names++;
+    return REDACTED;
+  });
   return { text, comments, metas, names };
 }

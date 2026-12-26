@@ -380,7 +380,7 @@ describe('T3 runner in the server process', { timeout: 30_000 }, () => {
 
   describe('late collection', () => {
     const SHORT = { agenticMs: 60_000, oneShotMs: 60_000, approvalGraceMs: 30_000 };
-    /** Without /mcp nothing interrupts the turn, which is how run 01M8YMXCQN9ED8PK1KZBMWR370 went on in T3. */
+    /** Without /mcp nothing interrupts the turn, which is how run 01J00000000000000000000001 went on in T3. */
     const lateRunner = (graceMs = 2 * 60 * 60 * 1000) =>
       createT3Runner({
         db,

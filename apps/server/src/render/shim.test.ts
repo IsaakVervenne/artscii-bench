@@ -9,6 +9,14 @@ import {
 
 const BOM = String.fromCharCode(0xfeff);
 
+/** Far above what these inputs take (under 0.3 s) and far below what a slow pattern took (about 10 s or more). */
+const SLOW_MS = 5000;
+function elapsed(run: () => unknown): number {
+  const start = performance.now();
+  run();
+  return performance.now() - start;
+}
+
 describe('injectShim', () => {
   it('puts the shim right after the opening <head> tag and keeps the doctype first', () => {
     const html =
@@ -69,6 +77,23 @@ describe('injectShim', () => {
     expect(bang.indexOf(SHIM_SCRIPT)).toBeLessThan(bang.indexOf('go()'));
   });
 
+  it('does not stretch a comment over a script to reach a later doctype', () => {
+    for (const html of [
+      '<!--a--><script>go()</script><!--b--><!DOCTYPE html><p>',
+      '<!--><script>go()</script>--><!DOCTYPE html><p>',
+      '<!--a--!><script>go()</script><!--b--><!DOCTYPE html><p>',
+    ]) {
+      expect(injectShim(html)).toBe(`<head>${SHIM_SCRIPT}</head>${html}`);
+    }
+  });
+
+  it('stays fast on a row of comments without a doctype', { timeout: 60_000 }, () => {
+    for (const row of ['<!--a-->'.repeat(31), '<!-->'.repeat(31), '<!--a-->'.repeat(100_000)]) {
+      expect(elapsed(() => injectShim(`${row}<html>`))).toBeLessThan(SLOW_MS);
+      expect(injectShim(`${row}<html><p>`)).toBe(`${row}<html><head>${SHIM_SCRIPT}</head><p>`);
+    }
+  });
+
   it('reads a quote inside an attribute name as the browser does', () => {
     // `a"` is an attribute name, so the tag ends at the first `>` and <head> follows.
     const html = '<!DOCTYPE html><html a"><head></head><p>"</p></html>';
@@ -126,6 +151,25 @@ describe('stripMetaRefresh', () => {
     const html =
       '<meta charset="utf-8"><meta name="refresh" content="x"><meta http-equiv="content-type" content="text/html">';
     expect(stripMetaRefresh(html)).toBe(html);
+  });
+});
+
+describe('stripMetaRefresh on a hostile file', () => {
+  it.each([
+    ['tags that never close', '<meta a='.repeat(6000)],
+    ['tags inside one tag', `${'<meta a='.repeat(6000)}>`],
+    [
+      'refresh tags inside each other',
+      `${'<me'.repeat(30_000)}<meta http-equiv=refresh>${'ta http-equiv=refresh>'.repeat(30_000)}`,
+    ],
+  ])('stays fast on %s and leaves no refresh', { timeout: 60_000 }, (_, html) => {
+    let out = '';
+    expect(
+      elapsed(() => {
+        out = stripMetaRefresh(`<meta http-equiv=refresh content=0>${html}`);
+      }),
+    ).toBeLessThan(SLOW_MS);
+    expect(out).not.toMatch(/<meta[^>]*http-equiv=refresh/i);
   });
 });
 

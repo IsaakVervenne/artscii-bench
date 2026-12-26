@@ -18,8 +18,9 @@ interface Fence {
 }
 
 // CommonMark: up to three spaces, then at least three backticks or tildes. A backtick fence's info string
-// may not contain a backtick.
-const OPENING = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+// may not contain a backtick. The lookaheads keep the run whole: `.` stops at a U+2028, and retrying the line with every
+// shorter run would take quadratic time.
+const OPENING = /^ {0,3}(`{3,}(?!`)|~{3,}(?!~))(.*)$/;
 
 /** Splits into lines and keeps where each starts, so block contents can be sliced out byte for byte. */
 function lines(text: string): Array<{ text: string; start: number; end: number }> {

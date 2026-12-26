@@ -550,7 +550,7 @@ export function createT3CliAdapter(options: T3CliAdapterOptions): T3CliAdapter {
 
   /**
    * Whether the answer of an abandoned turn is still its own after someone sent another message on the thread
-   * in T3 (run 01M8YMXCQN9ED8PK1KZBMWR370: "show the html here rendered", hours later, which only read the file).
+   * in T3 (run 01J00000000000000000000001: "open the finished page for me", hours later, which only read the file).
    * Collect only when T3's state DB says this turn completed and every later run started after that, and nothing
    * the collection rules read in the run folder changed after the first later run started. Whatever the runner
    * cannot read for certain leaves the run as it is (`leave`), except a busy or lagging state DB (`retry`).

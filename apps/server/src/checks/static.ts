@@ -2,13 +2,23 @@
 // the stored HTML. They read the file the way a browser tokenizes it (tags through the shim's tag reader, so the
 // two agree), never run it. `no-network` at run time catches what a script builds; these catch what the
 // markup and CSS declare, and the navigation a script spells out.
+//
+// They run in the server's own process on text a piece controls, so every pattern here must stay linear on hostile
+// input: no two neighbouring parts that match the same characters (`\s*` before `[^)]*?`), no unanchored run that
+// must reach an end (`,+$`), and no search for a closing character that may not be there. The timed tests hold this.
 import {
   checkDefinition,
   type CheckId,
   type CheckResultUpload,
   type CheckStatus,
 } from '@artscii/shared/checks';
-import { COMMENT, decodeCharRefs, readStartTag, type StartTag } from '../render/shim.ts';
+import {
+  commentEnd,
+  decodeCharRefs,
+  readStartTag,
+  rereadBudget,
+  type StartTag,
+} from '../render/shim.ts';
 
 export interface StaticInput {
   html: string;
@@ -86,8 +96,11 @@ function decodeAttribute(value: string): string {
  * counts as a reference.
  */
 export function isLocalUrl(raw: string): boolean {
-  // eslint-disable-next-line no-control-regex
-  const url = raw.replace(/^[\u0000- ]+|[\u0000- ]+$/g, '').replace(/[\t\n\r]/g, '');
+  let end = raw.length;
+  while (end > 0 && raw.charCodeAt(end - 1) <= 0x20) end--;
+  let start = 0;
+  while (start < end && raw.charCodeAt(start) <= 0x20) start++;
+  const url = raw.slice(start, end).replace(/[\t\n\r]/g, '');
   if (url === '' || url.startsWith('#')) return true;
   return /^(?:data|blob|javascript):/i.test(url) || /^about:(?:blank|srcdoc)$/i.test(url);
 }
@@ -139,13 +152,15 @@ export function cssUrls(css: string): Array<{ url: string; at: number }> {
   const uncommented = css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (c) => ' '.repeat(c.length));
   const text = uncommented.includes('\\') ? decodeCssEscapes(uncommented) : uncommented;
   const found: Array<{ url: string; at: number }> = [];
-  for (const m of text.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)/gi)) {
-    found.push({ url: m[1] ?? m[2] ?? m[3] ?? '', at: m.index });
+  // Up to the last `)`, so that every `url(` and `image-set(` in it is closed and none is searched for in vain.
+  const closed = text.slice(0, text.lastIndexOf(')') + 1);
+  for (const m of closed.matchAll(/url\(\s*(?:"([^"]*)"\s*\)|'([^']*)'\s*\)|([^)]*)\))/gi)) {
+    found.push({ url: m[1] ?? m[2] ?? m[3]!.trimEnd(), at: m.index });
   }
   for (const m of text.matchAll(/@import\s+(?:"([^"]*)"|'([^']*)')/gi)) {
     found.push({ url: m[1] ?? m[2] ?? '', at: m.index });
   }
-  for (const m of text.matchAll(/image-set\(([^)]*)\)/gi)) {
+  for (const m of closed.matchAll(/image-set\(([^)]*)\)/gi)) {
     for (const s of m[1]!.matchAll(/"([^"]*)"|'([^']*)'/g)) {
       found.push({ url: s[1] ?? s[2] ?? '', at: m.index });
     }
@@ -169,7 +184,9 @@ export function srcsetUrls(srcset: string): string[] {
     let url = srcset.slice(i, end);
     i = end;
     if (url.endsWith(',')) {
-      url = url.replace(/,+$/, '');
+      let last = url.length;
+      while (url[last - 1] === ',') last--;
+      url = url.slice(0, last);
     } else {
       let depth = 0;
       while (i < srcset.length && (depth > 0 || srcset[i] !== ',')) {
@@ -190,7 +207,7 @@ const SCRIPT_NAVIGATION: Array<{ what: string; pattern: RegExp }> = [
     // `location = ...`, `location.href = ...`, `window.location.pathname = ...`; not `==`, and not `.hash`,
     // which stays in the document.
     pattern:
-      /\blocation\s*(?:\.\s*(?:href|pathname|search|host|hostname|protocol|port))?\s*=(?![=>])/g,
+      /\blocation\s*(?:\.\s*(?:href|pathname|search|host|hostname|protocol|port)\s*)?=(?![=>])/g,
   },
   {
     what: 'location.assign, replace or reload',
@@ -210,6 +227,8 @@ interface Collected {
   referenceCount: number;
   navigation: Finding[];
   navigationCount: number;
+  /** Characters that may still be read a second time; below zero the scan stops. */
+  rereads: number;
 }
 
 function collect(html: string, depth: number, into: Collected, lines: number[], base = 0): void {
@@ -232,6 +251,17 @@ function collect(html: string, depth: number, into: Collected, lines: number[], 
         snippet: snippet(html, at, length),
       });
     }
+  };
+  /**
+   * Counts text that is read again later. When a file needs more of that than any real piece, both checks report it
+   * and the scan stops: it stays bounded, and what it did not read never counts as clean.
+   */
+  const mayReread = (at: number, length: number): boolean => {
+    into.rereads -= length;
+    if (into.rereads >= 0) return true;
+    addReference(at, 'markup too tangled to check', 0);
+    addNavigation(at, 'markup too tangled to check', 0);
+    return false;
   };
   const scanCss = (css: string, at: number, where: string): void => {
     for (const { url, at: offset } of cssUrls(css)) {
@@ -288,21 +318,18 @@ function collect(html: string, depth: number, into: Collected, lines: number[], 
     }
   };
 
-  const comment = new RegExp(COMMENT, 'y');
   // Inside <svg> or <math> no element is raw text: `<svg><style><img src=...>` makes an HTML <img> that loads.
   // Only the nesting is tracked (not the HTML integration points or breakout tags), so in doubt the content
   // is read as markup too: a false finding at worst, never a missed one.
   let foreign = 0;
   let i = 0;
-  while (i < html.length) {
+  while (i < html.length && into.rereads >= 0) {
     const lt = html.indexOf('<', i);
     if (lt < 0) break;
     if (html.startsWith('<!--', lt)) {
-      comment.lastIndex = lt;
-      const m = comment.exec(html);
+      i = commentEnd(html, lt);
       // An unterminated comment runs to the end of the file.
-      if (!m) break;
-      i = lt + m[0].length;
+      if (i < 0) break;
       continue;
     }
     const next = html[lt + 1];
@@ -317,6 +344,8 @@ function collect(html: string, depth: number, into: Collected, lines: number[], 
     }
     const tag = readStartTag(html, lt);
     if (!tag) {
+      // A tag that never closes was read to the end of the file.
+      if (/[a-z]/i.test(next ?? '') && !mayReread(lt, html.length - lt)) break;
       i = lt + 1;
       continue;
     }
@@ -328,6 +357,8 @@ function collect(html: string, depth: number, into: Collected, lines: number[], 
       close.lastIndex = i;
       const end = close.exec(html);
       const contentEnd = end ? end.index : html.length;
+      // Read as text here and as markup by the next rounds.
+      if (foreign > 0 && !mayReread(lt, contentEnd - i)) break;
       const content = html.slice(i, contentEnd);
       if (tag.name === 'style') scanCss(content, i, '<style>');
       if (tag.name === 'script') scanScript(content, i, '<script>');
@@ -352,6 +383,7 @@ export function runStaticChecks(input: StaticInput): CheckResultUpload[] {
     referenceCount: 0,
     navigation: [],
     navigationCount: 0,
+    rereads: rereadBudget(input.html),
   };
   collect(input.html, 0, found, lineStarts(input.html));
 
