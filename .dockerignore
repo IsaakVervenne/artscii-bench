@@ -1,0 +1,48 @@
+# Keeps runtime data, secrets and local installs out of the Docker build context (ADR 0020). The images
+# install their own node_modules with `npm ci`; a host's node_modules has the wrong platform's binaries.
+
+# Dependencies and build output: rebuilt inside the image
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+**/.vite
+.cache/
+
+# Secrets: never in an image layer. `**/` because a .dockerignore pattern is anchored to the context root: a plain
+# `.env` would let apps/web/.env.local (which Vite reads) or apps/server/src/.env into the COPY of those folders.
+# `*.env` covers token files such as the capture.env of deploy/README.md.
+**/.env
+**/.env.*
+**/*.env
+!**/.env.example
+!**/*.env.example
+**/*.key
+**/*.pem
+
+# Runtime data: the database, outputs, captures, exports, screenshots and logs
+data/
+outputs/
+screenshots/
+.screenshots-cache/
+.shots/
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-*
+**/*.db
+**/*.db-*
+logs/
+**/*.log
+playwright-report/
+test-results/
+.playwright/
+
+# Repository and editor noise
+.git/
+.github/
+.vscode/
+.idea/
+.claude/
+**/.DS_Store
+**/Thumbs.db

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>interaction fail bursts</title>
+<style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// The calm pond of fail.html with random bursts of its own: every 0.3-2.5 s a block of 20-50 % of the screen
+// scrambles into bright glyphs for 200-600 ms. It never reads the pointer. Version 1 of `interaction` passed such a
+// piece whenever its input run happened to catch more bursts than the idle run. `?seed=N` fixes the bursts.
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const seedParam = Number(new URLSearchParams(location.search).get('seed'));
+let a = (Number.isFinite(seedParam) && seedParam > 0 ? seedParam : Math.floor(Math.random() * 2 ** 31)) >>> 0;
+function rnd() {
+  a = (a + 0x6d2b79f5) >>> 0;
+  let t = a;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const bursts = [];
+for (let t = 300 + rnd() * 1500; t < 60000; t += 300 + rnd() * 2200) {
+  const w = 0.45 + rnd() * 0.25;
+  const h = 0.45 + rnd() * 0.25;
+  bursts.push({ start: t, end: t + 200 + rnd() * 400, x: rnd() * (1 - w), y: rnd() * (1 - h), w, h });
+}
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener('resize', fit);
+const GLYPHS = '#%@&$*+=?';
+function draw(t) {
+  ctx.fillStyle = '#05070d';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = '12px monospace';
+  ctx.fillStyle = '#1d3b4a';
+  for (let y = 0; y < c.height; y += 16) {
+    for (let x = 0; x < c.width; x += 10) ctx.fillText((x + y) % 3 ? '~' : '.', x, y + 12);
+  }
+  for (const b of bursts) {
+    if (t < b.start || t > b.end) continue;
+    const x0 = b.x * c.width, y0 = b.y * c.height, x1 = x0 + b.w * c.width, y1 = y0 + b.h * c.height;
+    ctx.fillStyle = '#05070d';
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    for (let y = y0; y < y1; y += 16) {
+      for (let x = x0; x < x1; x += 10) {
+        ctx.fillStyle = `hsl(${Math.floor(rnd() * 360)} 90% 60%)`;
+        ctx.fillText(GLYPHS[Math.floor(rnd() * GLYPHS.length)], x, y + 12);
+      }
+    }
+  }
+  ctx.font = 'bold 18px monospace';
+  for (let i = 0; i < 6; i++) {
+    const x = (0.5 + 0.4 * Math.sin(t * 0.0004 + i)) * c.width;
+    const y = (0.5 + 0.4 * Math.cos(t * 0.0003 + i * 2)) * c.height;
+    ctx.fillStyle = `hsl(${50 + i * 40} 90% 65%)`;
+    ctx.fillText('*', x, y);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>

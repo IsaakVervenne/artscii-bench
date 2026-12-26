@@ -1,0 +1,1876 @@
+/* Theme "Control panel". A light-grey device face inside a dark frame: raised modules, recessed
+   rails and fields, monospace small-caps labels, LED dots, one orange accent. The art sits in a dark "screen"
+   bezel drawn on the wrapper around the iframe; the iframe itself and its attributes are never styled here.
+   Light only: the face is the point of the look, and a dark face would be a different theme.
+   The first block sets the shared tokens from ./tokens.css plus a few panel-only ones (--panel-*); the rest
+   is the skin, every rule scoped under [data-theme='panel']. */
+
+:root[data-theme='panel'] {
+  color-scheme: light;
+
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: 'Barlow Semi Condensed', 'IBM Plex Sans', system-ui, sans-serif;
+
+  /* Text colours reach 4.5:1 on the face, the raised plates and the recessed rails (themes/contrast.test.ts).
+     --color-ok only lights LEDs, so it needs 3:1, not 4.5:1. */
+  --color-danger: #a8341f;
+  --color-warn: #855000;
+  --color-ok: #2a8a50;
+  --color-ok-ink: #1f6b41;
+  --color-info: var(--panel-accent-ink);
+
+  /* The bar beside an overridden setting carries meaning, so it is the 3:1 accent, not the decor orange. */
+  --line-strong: var(--panel-accent-mark);
+  /* One groove grey for every divider on purpose: the face shows depth through raised and recessed plates
+     and the white engraving under a groove, not through lighter and darker lines. The page styles still ask
+     for four weights, so all four names stay set. */
+  --line: #cbccce;
+  --line-soft: var(--line);
+  --line-faint: var(--line);
+  --line-hair: var(--line);
+
+  --screen-bg: #1e1f21;
+  --screen-ink: #c9ccc8;
+  --fullscreen-controls-bg: var(--panel-face);
+
+  --results-ink-2: var(--panel-ink-2);
+  --results-grid: #d3d4d6;
+  --results-baseline: #b4b6b9;
+  /* Graphite and signal orange first. Every bar keeps 3:1 on the chart's face plate, and neighbours alternate
+     between near-black and mid tones so that each pair of adjacent bars keeps 2:1 between them too, also the
+     eighth and the neutral "other" of a ninth target (themes/contrast.test.ts). On the light face only a dark
+     tone and a mid tone can both reach 3:1, so the hues sit at two lightness steps: graphite, teal, plum and
+     indigo dark, orange, blue, green and ochre mid. */
+  --results-series-1: #2e2f33;
+  --results-series-2: #d0571c;
+  --results-series-3: #114e55;
+  --results-series-4: #3a7cdc;
+  --results-series-5: #722c56;
+  --results-series-6: #23904f;
+  --results-series-7: #483398;
+  --results-series-8: #9c7c00;
+  --results-series-other: #4d4f53;
+
+  --panel-frame: #2a2b2e;
+  --panel-frame-glow: #34353a;
+  --panel-face: #e3e4e5;
+  --panel-face-top: #e9eaeb;
+  --panel-raised: #eff0f0;
+  --panel-sunk: #d6d7d9;
+  /* Divides plates and rows; never the edge of a control. */
+  --panel-line-2: #b4b6b9;
+  /* The edge of every field, key, checkbox and the score rail: 3:1 on the face, the plates and the rails. */
+  --panel-line-control: #707276;
+  /* The edge of a disabled key: visible, but quieter than a working one. */
+  --panel-line-disabled: #9a9ca0;
+  --panel-dot: #c9cacd;
+  --panel-ink: #26272a;
+  /* Labels, captions and every other secondary text. */
+  --panel-ink-2: #54565a;
+  /* Disabled text and decoration: below 4.5:1 on purpose, but at least 3.5:1 so it reads, also in a
+     disabled (recessed) field. */
+  --panel-ink-3: #6c6e72;
+  /* The LED orange, for decoration only (stripes, glows, fills) and for the LEDs on the dark keys and
+     screens: 2.5:1 on the face, too light to carry meaning there. */
+  --panel-accent: #f2622e;
+  /* The accent wherever it means something on the light face (the nav LED, the bar of an overridden
+     setting, a flagged output, a marked batch, a hovered link): 3:1 on the face and the plates. */
+  --panel-accent-mark: var(--panel-led-run);
+  --panel-accent-soft: #f7a07c;
+  /* The accent as text, as the focus ring and as a ticked checkbox. */
+  --panel-accent-ink: #a63a0e;
+  /* The accent on the dark keys and the LCD. */
+  --panel-accent-lit: #ff8456;
+  /* Status LEDs need 3:1 on the face and the plates: running is a deeper orange than the decor, and a run
+     that waits or was given up shows the control grey. */
+  --panel-led-run: #cf4f1c;
+  --panel-led-idle: var(--panel-line-control);
+  --panel-highlight: #fff;
+  /* The white line engraved under a groove: the header rule, a legend strip, a rubric row. */
+  --panel-engrave: rgb(255 255 255 / 0.8);
+  --panel-screw: #a7a9ac;
+  --panel-screw-ring: #f6f6f6;
+  --panel-edge: #111;
+  --panel-edge-2: #0d0d0e;
+  --panel-bezel-top: #2b2c2f;
+  --panel-bezel-label: #6b6d71;
+  --panel-key-top: #f7f7f7;
+  --panel-key-dark-top: #35363a;
+  --panel-key-dark-bottom: #232427;
+  --panel-key-ink: #f2f2f2;
+  --panel-key: linear-gradient(180deg, var(--panel-key-top), var(--panel-raised));
+  --panel-key-dark: linear-gradient(
+    180deg,
+    var(--panel-key-dark-top),
+    var(--panel-key-dark-bottom)
+  );
+  --panel-raise:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px var(--line), 0 2px 0 var(--panel-line-2),
+    0 10px 18px -10px rgb(0 0 0 / 0.35);
+  --panel-press: inset 0 2px 4px rgb(0 0 0 / 0.18), inset 0 0 0 1px var(--panel-line-2);
+  /* A key and a field: the same depth as a plate and a rail, with the control edge. */
+  --panel-raise-key:
+    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px var(--panel-line-control),
+    0 2px 0 var(--panel-line-2), 0 10px 18px -10px rgb(0 0 0 / 0.35);
+  --panel-press-field: inset 0 2px 4px rgb(0 0 0 / 0.18), inset 0 0 0 1px var(--panel-line-control);
+  --panel-label: max(12px, 0.75rem)/1.4 var(--font-mono);
+  /* The results chart stretches to the width of its plate (ResultsPage reads this). */
+  --results-chart-fill: 1;
+  /* The widest art column that still fits above the fold on a wide screen (./wide.css): the screen's height
+     less the header, title, caption and the paddings below the face (25.25rem; measured 378 px at a 15 px
+     root and 399 px at 16 px), as 16:10 plus the bezel (14 px on each side, 30 px below). */
+  --art-column-max: calc((100vh - 25.25rem - 44px) * 1.6 + 28px);
+
+  /* Every size in this file is in rem, so the whole face grows with the screen. */
+  font-size: 14px;
+  background: var(--panel-frame);
+  color: var(--panel-ink);
+}
+
+/* From a 1500 px laptop screen up the root is 15 px, and a 2560 px desktop monitor gets 16 px. The smallest type
+   (labels, captions, markers) is max(12px, 0.75rem) or max(12px, 0.7857rem): never below 12 px,
+   whatever the root (themes/type-size.test.ts). */
+@media (min-width: 1400px) {
+  :root[data-theme='panel'] {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 2300px) {
+  :root[data-theme='panel'] {
+    font-size: 16px;
+  }
+}
+
+/* The frame is thin enough that a single piece and its readout fit a 1000 px high laptop screen. */
+[data-theme='panel'] body {
+  padding: 1.5rem 2rem;
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--panel-frame-glow) 0%, var(--panel-frame) 60%) fixed,
+    var(--panel-frame);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ── the device face: screws in the corners, vent ticks on top, traces behind the header ──────────── */
+
+[data-theme='panel'] main {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 104rem;
+  /* No min-height: the face is as tall as what is on it, so a short page does not leave a screen-high empty
+     plate; the dark frame shows below it. */
+  padding: 0 2.25rem 1.5rem;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 18px 18px,
+      var(--panel-screw) 0 3px,
+      var(--panel-screw-ring) 3.5px 5px,
+      transparent 5.5px
+    ),
+    radial-gradient(
+      circle at calc(100% - 18px) 18px,
+      var(--panel-screw) 0 3px,
+      var(--panel-screw-ring) 3.5px 5px,
+      transparent 5.5px
+    ),
+    radial-gradient(
+      circle at 18px calc(100% - 18px),
+      var(--panel-screw) 0 3px,
+      var(--panel-screw-ring) 3.5px 5px,
+      transparent 5.5px
+    ),
+    radial-gradient(
+      circle at calc(100% - 18px) calc(100% - 18px),
+      var(--panel-screw) 0 3px,
+      var(--panel-screw-ring) 3.5px 5px,
+      transparent 5.5px
+    ),
+    linear-gradient(180deg, var(--panel-face-top) 0%, var(--panel-face) 220px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 0 0 1px var(--panel-edge),
+    0 30px 60px -20px rgb(0 0 0 / 0.6);
+}
+
+/* From 1800 px the face takes the screen up to the frame's 2.5rem on each side, and at most 2400 px: a 104rem
+   face left about 220 px of bare frame per side on a 2000 px window (seen in a review). */
+@media (min-width: 1800px) {
+  [data-theme='panel'] body {
+    padding-inline: 2.5rem;
+  }
+
+  [data-theme='panel'] main {
+    max-width: 2400px;
+  }
+}
+
+/* ── header: logo plate, a recessed key rail for the nav, the theme switch ────────────────────────── */
+
+[data-theme='panel'] .app-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin: 0 0 2.5rem;
+  padding: 2.75rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--panel-engrave);
+}
+
+/* Circuit traces in the header's free middle, between the tagline and the theme switch. As a grid item in
+   the tagline's column they stay inside the header's two rows, so above its rule, and the column gap keeps
+   them 2rem clear of the switch. The SVG cannot read custom properties: its strokes are the face's line
+   grey, the LED orange and the rail grey written out. Only from 1400 px, where the nav leaves room for them;
+   they are 15rem wide at most and shrink with the column. */
+@media (min-width: 1400px) {
+  [data-theme='panel'] .app-header::after {
+    content: '';
+    grid-column: 2;
+    grid-row: 1 / 3;
+    justify-self: end;
+    align-self: stretch;
+    width: min(100%, 15rem);
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' fill='none'%3E%3Cg stroke='%23cfd0d3' stroke-width='2'%3E%3Cpath d='M0 30h80l20 20h140'/%3E%3Cpath d='M110 9v-1l18 18h112'/%3E%3Cpath d='M130 91v-5l14-14h96'/%3E%3C/g%3E%3Cpath d='M0 40h76l20 20h144' stroke='%23f2622e' stroke-width='3' stroke-dasharray='2 2' opacity='.75'/%3E%3Cg fill='%23e3e4e5' stroke='%23b4b6b9' stroke-width='2'%3E%3Ccircle cx='130' cy='94' r='4'/%3E%3Ccircle cx='110' cy='6' r='4'/%3E%3C/g%3E%3C/svg%3E")
+      right center / contain no-repeat;
+  }
+}
+
+/* Vent ticks centred on the top edge. */
+[data-theme='panel'] .app-header::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 92px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(90deg, var(--panel-screw) 0 3px, transparent 3px 22px);
+  border-radius: 2px;
+}
+
+[data-theme='panel'] .app-header h1 {
+  margin: 0;
+  font: 600 1.7143rem/1 var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+[data-theme='panel'] .app-header h1 a::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  margin-right: 0.6rem;
+  vertical-align: 2px;
+  background: repeating-linear-gradient(90deg, var(--panel-accent) 0 3px, transparent 3px 6px);
+}
+
+/* Placed, not auto-placed: the traces below share its column. */
+[data-theme='panel'] .app-header__tag {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  margin: 0;
+  color: var(--panel-ink-2);
+  font: max(12px, 0.75rem)/1.6 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .app-header nav {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  margin-left: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--panel-sunk);
+  box-shadow: var(--panel-press);
+}
+
+[data-theme='panel'] .app-header nav a {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  color: var(--panel-ink-2);
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .app-header nav a:hover {
+  color: var(--panel-ink);
+}
+
+[data-theme='panel'] .app-header nav a[aria-current='page'] {
+  background: var(--panel-raised);
+  color: var(--panel-ink);
+  box-shadow: var(--panel-raise);
+}
+
+[data-theme='panel'] .app-header nav a[aria-current='page']::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.5rem;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--panel-accent-mark);
+  box-shadow: 0 0 6px var(--panel-accent-soft);
+}
+
+[data-theme='panel'] .theme-picker {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--panel-ink-2);
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .theme-picker__label {
+  margin: 0;
+}
+
+/* ── type ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-theme='panel'] h2 {
+  margin: 0 0 1.25rem;
+  font: 600 2.2857rem/1.05 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* Three orange bars above each page title, like a status strip on a module. */
+[data-theme='panel'] main > :not(.app-header) > h2:first-child::before,
+[data-theme='panel'] .scoring__bar h2::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 8px;
+  margin-bottom: 0.75rem;
+  background: repeating-linear-gradient(90deg, var(--panel-accent) 0 4px, transparent 4px 9px);
+}
+
+[data-theme='panel'] h3 {
+  color: var(--panel-ink-2);
+  font: 400 max(12px, 0.7857rem)/1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] a {
+  color: var(--panel-ink);
+  text-decoration-color: var(--panel-ink-3);
+  text-underline-offset: 3px;
+}
+
+[data-theme='panel'] a:hover {
+  text-decoration-color: var(--panel-accent-mark);
+}
+
+[data-theme='panel'] code {
+  font-family: var(--font-mono);
+  font-size: max(12px, 0.92em);
+}
+
+[data-theme='panel'] :focus-visible {
+  outline: 2px solid var(--panel-accent-ink);
+  outline-offset: 2px;
+}
+
+/* Only the 400 and 600 faces are bundled (themes/fonts.ts); 700 would be synthesised. */
+[data-theme='panel'] :is(b, strong, th) {
+  font-weight: 600;
+}
+
+/* Numbers that sit in columns or change in place keep their width. */
+[data-theme='panel']
+  :is(
+    .scoring__overall,
+    .scoring__bar,
+    .output-panel__meta dd,
+    .board__counts,
+    .board__hosts,
+    .board__runs,
+    .run-list__time,
+    .launch__accounts,
+    .results__table,
+    .tokens__table,
+    .accounts__table,
+    .export__table,
+    .prompts__table
+  ) {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='panel'] [data-server] {
+  font-family: var(--font-mono);
+}
+
+/* ── controls: keys and recessed fields ───────────────────────────────────────────────────────────── */
+
+[data-theme='panel'] button,
+[data-theme='panel'] input[type='file']::file-selector-button {
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel-key);
+  color: var(--panel-ink);
+  box-shadow: var(--panel-raise-key);
+  font: max(12px, 0.75rem)/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-theme='panel'] input[type='file'] {
+  color: var(--panel-ink-2);
+  font: 0.8571rem var(--font-mono);
+}
+
+/* The file key draws its edge as a real border: an outer shadow is clipped to the input's box, which cut
+   its top and bottom edges off. The depth is drawn inside. */
+[data-theme='panel'] input[type='file']::file-selector-button {
+  margin-right: 0.75rem;
+  border: 1px solid var(--panel-line-control);
+  box-shadow:
+    inset 0 1px 0 var(--panel-highlight),
+    inset 0 -2px 0 var(--panel-line-2);
+}
+
+/* Keys go down when pressed, the link keys too. */
+[data-theme='panel'] button:active:not(:disabled),
+[data-theme='panel'] :is(.run-list__actions, .scoring__nav, .manual-run__row) > a:active,
+[data-theme='panel'] .run-list__open a:active {
+  transform: translateY(1px);
+  box-shadow: var(--panel-press);
+}
+
+[data-theme='panel'] input[type='file']::file-selector-button:active {
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.18);
+}
+
+[data-theme='panel'] button:disabled {
+  color: var(--panel-ink-3);
+  background: var(--panel-face);
+  box-shadow: inset 0 0 0 1px var(--panel-line-disabled);
+  cursor: default;
+}
+
+/* The form's main action is the one dark key, with its LED lit. */
+[data-theme='panel'] button[type='submit']:not(:disabled) {
+  background: var(--panel-key-dark);
+  color: var(--panel-key-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 1px var(--panel-edge),
+    0 2px 0 var(--panel-edge-2),
+    0 10px 18px -10px rgb(0 0 0 / 0.5);
+}
+
+[data-theme='panel'] button[type='submit']:not(:disabled)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.55rem;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--panel-accent);
+  box-shadow: 0 0 6px var(--panel-accent);
+}
+
+[data-theme='panel'] select,
+[data-theme='panel'] input:not([type]),
+[data-theme='panel'] input[type='text'],
+[data-theme='panel'] input[type='number'],
+[data-theme='panel'] textarea {
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel-sunk);
+  color: var(--panel-ink);
+  box-shadow: var(--panel-press-field);
+  font: 0.8571rem/1.4 var(--font-mono);
+}
+
+[data-theme='panel'] textarea {
+  line-height: 1.5;
+}
+
+[data-theme='panel'] select:disabled,
+[data-theme='panel'] input:disabled,
+[data-theme='panel'] textarea:disabled {
+  color: var(--panel-ink-3);
+}
+
+[data-theme='panel'] ::placeholder {
+  color: var(--panel-ink-2);
+}
+
+[data-theme='panel'] input[type='checkbox'],
+[data-theme='panel'] input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.4rem 0 0;
+  vertical-align: -0.15rem;
+  border-radius: 0.25rem;
+  background: var(--panel-sunk);
+  box-shadow: var(--panel-press-field);
+  cursor: pointer;
+}
+
+[data-theme='panel'] input[type='radio'] {
+  border-radius: 50%;
+}
+
+/* A radio lights a round LED; a checkbox fills its well with a square, so the two never look alike. */
+[data-theme='panel'] input[type='radio']:checked {
+  background: radial-gradient(
+    circle,
+    var(--panel-accent-ink) 0 0.22rem,
+    var(--panel-sunk) calc(0.22rem + 0.5px)
+  );
+}
+
+[data-theme='panel'] input[type='checkbox']:checked {
+  background: var(--panel-accent-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--panel-line-control),
+    inset 0 0 0 0.2rem var(--panel-sunk);
+}
+
+/* Disabled: a flat well with the quieter disabled edge, not opacity, so the box itself stays visible. */
+[data-theme='panel'] input[type='checkbox']:disabled,
+[data-theme='panel'] input[type='radio']:disabled {
+  background: var(--panel-face);
+  box-shadow: inset 0 0 0 1px var(--panel-line-disabled);
+  cursor: default;
+}
+
+[data-theme='panel'] input[type='checkbox']:checked:disabled {
+  background: var(--panel-ink-3);
+  box-shadow:
+    inset 0 0 0 1px var(--panel-line-disabled),
+    inset 0 0 0 0.2rem var(--panel-face);
+}
+
+[data-theme='panel'] input[type='radio']:checked:disabled {
+  background: radial-gradient(
+    circle,
+    var(--panel-ink-3) 0 0.22rem,
+    var(--panel-face) calc(0.22rem + 0.5px)
+  );
+}
+
+/* ── modules: tables, outputs, forms and the chart sit on raised plates ───────────────────────────── */
+
+[data-theme='panel'] .run-list table,
+[data-theme='panel'] .results__table,
+[data-theme='panel'] .prompts__table,
+[data-theme='panel'] .export__table,
+[data-theme='panel'] .tokens__table,
+[data-theme='panel'] .accounts__table,
+[data-theme='panel'] .output-panel,
+[data-theme='panel'] .scoring__layout > div:first-child,
+[data-theme='panel'] .scoring__form,
+[data-theme='panel'] .results__chart,
+[data-theme='panel'] .results__outputs,
+[data-theme='panel'] .export__form fieldset,
+[data-theme='panel'] .manual-run fieldset,
+[data-theme='panel'] .settings__form fieldset,
+[data-theme='panel'] .settings__preset {
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel-raised);
+  box-shadow: var(--panel-raise);
+}
+
+[data-theme='panel'] .run-list table,
+[data-theme='panel'] .results__table,
+[data-theme='panel'] .prompts__table,
+[data-theme='panel'] .export__table,
+[data-theme='panel'] .tokens__table,
+[data-theme='panel'] .accounts__table,
+[data-theme='panel'] .board__runs {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9286rem;
+}
+
+/* Round the header row instead of clipping the table, which would also clip its caption. */
+[data-theme='panel'] .run-list thead th:first-child,
+[data-theme='panel'] .results__table thead th:first-child,
+[data-theme='panel'] .prompts__table thead th:first-child,
+[data-theme='panel'] .export__table thead th:first-child,
+[data-theme='panel'] .tokens__table thead th:first-child,
+[data-theme='panel'] .accounts__table thead th:first-child {
+  border-top-left-radius: 14px;
+}
+
+[data-theme='panel'] .run-list thead th:last-child,
+[data-theme='panel'] .results__table thead th:last-child,
+[data-theme='panel'] .prompts__table thead th:last-child,
+[data-theme='panel'] .export__table thead th:last-child,
+[data-theme='panel'] .tokens__table thead th:last-child,
+[data-theme='panel'] .accounts__table thead th:last-child {
+  border-top-right-radius: 14px;
+}
+
+/* The run board's tables sit inside a batch plate, so their header rail gets a smaller radius. */
+[data-theme='panel'] .board__runs thead th:first-child {
+  border-top-left-radius: 10px;
+}
+
+[data-theme='panel'] .board__runs thead th:last-child {
+  border-top-right-radius: 10px;
+}
+
+[data-theme='panel'] .run-list th,
+[data-theme='panel'] .run-list td,
+[data-theme='panel'] .results__table th,
+[data-theme='panel'] .prompts__table th,
+[data-theme='panel'] .export__table th,
+[data-theme='panel'] .tokens__table th,
+[data-theme='panel'] .accounts__table th,
+[data-theme='panel'] .results__table td,
+[data-theme='panel'] .prompts__table td,
+[data-theme='panel'] .export__table td,
+[data-theme='panel'] .tokens__table td,
+[data-theme='panel'] .accounts__table td,
+[data-theme='panel'] .board__runs th,
+[data-theme='panel'] .board__runs td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+[data-theme='panel'] .board__runs th,
+[data-theme='panel'] .board__runs td {
+  padding-block: 0.6rem;
+}
+
+[data-theme='panel'] .board__runs td {
+  vertical-align: baseline;
+}
+
+[data-theme='panel'] .run-list tbody tr:last-child td,
+[data-theme='panel'] .results__table tbody tr:last-child > *,
+[data-theme='panel'] .prompts__table tbody tr:last-child > *,
+[data-theme='panel'] .export__table tbody tr:last-child > *,
+[data-theme='panel'] .tokens__table tbody tr:last-child > *,
+[data-theme='panel'] .accounts__table tbody tr:last-child > *,
+[data-theme='panel'] .board__runs tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* A row lights up under the pointer, so a long row can be followed to its link or key. */
+[data-theme='panel']
+  :is(
+    .run-list,
+    .results__table,
+    .tokens__table,
+    .accounts__table,
+    .export__table,
+    .prompts__table,
+    .board__runs
+  )
+  tbody
+  tr:hover
+  > * {
+  background: var(--panel-face);
+}
+
+[data-theme='panel'] .run-list thead th,
+[data-theme='panel'] .results__table thead th,
+[data-theme='panel'] .prompts__table thead th,
+[data-theme='panel'] .export__table thead th,
+[data-theme='panel'] .tokens__table thead th,
+[data-theme='panel'] .accounts__table thead th,
+[data-theme='panel'] .board__runs thead th {
+  background: var(--panel-sunk);
+  color: var(--panel-ink-2);
+  font: 400 max(12px, 0.75rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: inset 0 -1px 0 var(--panel-line-2);
+}
+
+/* ── run list ─────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-theme='panel'] .run-list__time,
+[data-theme='panel'] .run-list__mode {
+  color: var(--panel-ink-2);
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='panel'] .run-list__time,
+[data-theme='panel'] .run-list__prompt,
+[data-theme='panel'] .run-list__status {
+  white-space: nowrap;
+}
+
+[data-theme='panel'] .run-list__prompt {
+  font: 600 0.8571rem var(--font-mono);
+}
+
+/* The target is a model id and a family, like the prompt beside it: mono, so the table reads as one
+   column type per kind of value. */
+[data-theme='panel'] .run-list__target {
+  font: 0.8571rem var(--font-mono);
+}
+
+/* Eight columns on a 1500 px screen. Mode and the flag key stay on one line; the target does too while it
+   fits, and only a long model id breaks, after a hyphen, instead of pushing the table out of its card. A
+   flagged run's note takes no width of its own (contain: inline-size) and wraps to the width the flag
+   keys give the column, at least 12rem, so a long reason makes the row taller instead. */
+[data-theme='panel'] .run-list__mode {
+  white-space: nowrap;
+}
+
+[data-theme='panel'] .run-list :is(th, td) {
+  padding-inline: 0.65rem;
+}
+
+/* Below 1800 px the nowrap Mode, a model id that never breaks and the flag keys left the table 170 px wider
+   than its card at 1500 px once a run error wrapped: Mode wraps between its words there, as in the
+   wireframe, and the cells give up a little padding (./wide.css does the rest). */
+@media (max-width: 1799px) {
+  [data-theme='panel'] .run-list__mode {
+    white-space: normal;
+  }
+
+  [data-theme='panel'] .run-list :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* A grid, not the base flex row: a flex row counts the note and Undo side by side when the table sizes
+   the column, a grid only the wider of the two. */
+[data-theme='panel'] .run-list .run-flag {
+  display: grid;
+  justify-items: start;
+}
+
+[data-theme='panel'] .run-list .run-flag__note {
+  justify-self: stretch;
+  min-width: 12rem;
+  max-width: none;
+  contain: inline-size;
+}
+
+/* Run status as an LED, one mapping for the run list and the run board: a green dot when done, an orange
+   triangle while it runs, an amber diamond when it needs approval, a hollow grey ring while it is queued, a
+   red square when failed and a grey bar once abandoned. No two statuses share a shape: running, done and
+   needs-approval were all filled dots, 1.01:1 to 1.54:1 apart, and failed and running, and
+   abandoned and needs-approval, are as close in lightness. The word is always written next to it. The theme is unlayered, so these rules beat the coloured statuses of BoardPage.css in the
+   base layer (./layers.ts). */
+[data-theme='panel'] .board__status[data-status] {
+  padding: 0;
+  border: 0;
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status] {
+  opacity: 1;
+  color: var(--panel-ink);
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='queued'] {
+  color: var(--panel-ink-2);
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='failed'] {
+  color: var(--color-danger);
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status]::before,
+[data-theme='panel'] .board__hosts li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  vertical-align: 0;
+  border-radius: 50%;
+  background: var(--panel-led-idle);
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='queued']::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--panel-led-idle);
+}
+
+/* A triangle and a diamond cover less of their box than a dot, so they get a slightly larger one; the margin
+   and the offset keep the word and the centre line where a dot puts them. clip-path also cuts the glow. */
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='running']::before {
+  width: 9px;
+  height: 9px;
+  margin-right: calc(0.45rem - 2px);
+  vertical-align: -1px;
+  border-radius: 0;
+  background: var(--panel-led-run);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='done']::before,
+[data-theme='panel'] .board__hosts li[data-state='online']::before {
+  background: var(--color-ok);
+  box-shadow: 0 0 6px var(--color-ok);
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='failed']::before,
+[data-theme='panel'] .board__hosts li[data-state='offline']::before {
+  border-radius: 1px;
+  background: var(--color-danger);
+  box-shadow: 0 0 6px var(--color-danger);
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='abandoned']::before {
+  height: 3px;
+  vertical-align: 2px;
+  border-radius: 1px;
+}
+
+[data-theme='panel'] :is(.run-list__status, .board__status)[data-status='needs-approval']::before {
+  width: 9px;
+  height: 9px;
+  margin-right: calc(0.45rem - 2px);
+  vertical-align: -1px;
+  border-radius: 0;
+  background: var(--color-warn);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* A judge run's tag in front of its prompt, on the board and the run list: the statuses' mono caps,
+   without an LED, so it never reads as a status. */
+[data-theme='panel'] :is(.board__kind, .run-list__kind) {
+  color: var(--panel-ink-2);
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* "over limit" and "late" beside a run's status: the statuses' mono caps like the judge tag, in the
+   warning colour. */
+[data-theme='panel'] .board__over-limit,
+[data-theme='panel'] .board__late {
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The status word stays on one line beside its LED; the error after it wraps, so a long one makes the row taller
+   instead of pushing Output and Mistake? off the screen. It drops the word's caps and tracking, which made
+   a sentence hard to read, and breaks a long path or id anywhere rather than widen the column. */
+[data-theme='panel'] .run-list__error {
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A flagged run ("show flagged runs") reads as not counting through grey text and a struck-out prompt, not
+   through opacity, which took its text below 4.5:1. */
+[data-theme='panel'] .run-list__flagged td {
+  opacity: 1;
+  color: var(--panel-ink-2);
+}
+
+/* The prompt id is an inline block (components/Id.tsx), which a decoration does not reach on its own. */
+[data-theme='panel'] .run-list__flagged :is(.run-list__prompt, .run-list__prompt .id-text) {
+  text-decoration: line-through;
+}
+
+[data-theme='panel'] .run-list__open {
+  white-space: nowrap;
+}
+
+[data-theme='panel'] .run-list__open a {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border-radius: 7px;
+  background: var(--panel-key);
+  box-shadow: var(--panel-raise-key);
+  font: max(12px, 0.75rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .run-list__actions {
+  margin: 0 0 1.25rem;
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .run-list__actions label {
+  color: var(--panel-ink-2);
+}
+
+/* Actions that are links (a new run, a new scoring order, cancel) are keys like the buttons beside them. */
+[data-theme='panel'] :is(.run-list__actions, .scoring__nav, .manual-run__row) > a {
+  display: inline-block;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  background: var(--panel-key);
+  color: var(--panel-ink);
+  box-shadow: var(--panel-raise-key);
+  font: max(12px, 0.75rem)/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* A key the width of its label, on one line, wherever the flag control sits. */
+[data-theme='panel'] .run-flag button {
+  flex: none;
+  justify-self: start;
+  padding: 0.35rem 0.6rem;
+  font-size: max(12px, 0.75rem);
+  /* Tighter than the other keys, so the label fits the readout's value column on one line. */
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* A long reason wraps instead of widening the column until Target and Mode break. */
+[data-theme='panel'] .run-flag__note {
+  max-width: 36ch;
+  font: max(12px, 0.7857rem) var(--font-mono);
+}
+
+/* ── the screen: a dark bezel around the iframe's wrapper, with a power LED and an engraved label ──── */
+
+[data-theme='panel'] .output-page > p:first-child {
+  margin: 0 0 1rem;
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .output-panel {
+  padding: 1.25rem;
+}
+
+[data-theme='panel'] .output-frame {
+  margin: 0;
+}
+
+[data-theme='panel'] .output-frame__viewport {
+  position: relative;
+  padding: 14px 14px 30px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel-bezel-top), var(--screen-bg));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 -1px 0 rgb(0 0 0 / 0.6),
+    0 0 0 1px var(--panel-edge-2),
+    0 2px 0 var(--panel-line-2),
+    0 18px 30px -16px rgb(0 0 0 / 0.55);
+}
+
+[data-theme='panel'] .output-frame__viewport::before {
+  content: 'ARTSCII · SANDBOX';
+  content: 'ARTSCII · SANDBOX' / '';
+  position: absolute;
+  bottom: 9px;
+  left: 18px;
+  color: var(--panel-bezel-label);
+  font: max(12px, 0.75rem) var(--font-mono);
+  letter-spacing: 0.2em;
+}
+
+[data-theme='panel'] .output-frame__viewport::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--panel-accent);
+  box-shadow: 0 0 8px var(--panel-accent);
+}
+
+[data-theme='panel'] .output-frame__status {
+  font-family: var(--font-mono);
+}
+
+[data-theme='panel'] .output-frame figcaption {
+  padding: 1rem 0.25rem 0.25rem;
+  font: 600 0.9286rem var(--font-mono);
+  text-wrap: balance;
+}
+
+[data-theme='panel'] .output-panel__meta {
+  grid-template-columns: max-content 1fr max-content 1fr;
+  gap: 0.55rem 1.25rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  background: var(--panel-face);
+  box-shadow: var(--panel-press);
+  font-size: 0.9286rem;
+}
+
+/* One output on a wide screen (layout in ./wide.css): both readouts beside the screen, specs and turn
+   metrics, share one label width, so their values line up. */
+@media (min-width: 1400px) {
+  [data-theme='panel'] .output-page__single .output-panel {
+    gap: 0 1.5rem;
+  }
+
+  [data-theme='panel'] .output-page__single .output-panel__meta {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    padding: 0.85rem 1rem;
+  }
+
+  [data-theme='panel'] .output-page__single .output-panel__specs > .output-panel__meta {
+    margin-top: 0;
+  }
+}
+
+/* The turn's metrics are a second readout under the first; the readout's own margin spaces them. */
+[data-theme='panel'] .turn-metrics {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+[data-theme='panel'] .turn-metrics__flag {
+  margin: 1rem 0 0;
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-warn) 10%, transparent);
+}
+
+/* The rounds of a run and the follow-up box: two raised plates under the output, the chain's entries on
+   a recessed readout like the specs, the current round marked with the accent strip. */
+[data-theme='panel'] .run-history {
+  gap: 1.25rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+[data-theme='panel'] .run-history__chain,
+[data-theme='panel'] .run-history__followup {
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--panel-raised);
+  box-shadow: var(--panel-raise);
+}
+
+[data-theme='panel'] .run-history__list {
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  background: var(--panel-face);
+  box-shadow: var(--panel-press);
+  font-size: 0.9286rem;
+}
+
+[data-theme='panel'] .run-history__item {
+  padding: 0.55rem 0 0.55rem 0.85rem;
+  border-left-color: var(--panel-line-2);
+}
+
+[data-theme='panel'] .run-history__item--current {
+  border-left-color: var(--panel-accent-mark);
+}
+
+[data-theme='panel'] .run-history__round {
+  font: 600 max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .run-history__what,
+[data-theme='panel'] .run-history__hint,
+[data-theme='panel'] .run-history__this {
+  color: var(--panel-ink-2);
+  opacity: 1;
+}
+
+[data-theme='panel'] .run-history__what {
+  font-family: var(--font-mono);
+}
+
+[data-theme='panel'] .run-history__field {
+  color: var(--panel-ink-2);
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .run-history__field > textarea {
+  color: var(--panel-ink);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Side by side, each panel is narrow: a thinner bezel and padding keep its screen at least as wide as plain's
+   on a 1500 px screen (measured: 405 px against 411). */
+[data-theme='panel'] .output-page__grid .output-panel {
+  padding: 1rem;
+}
+
+[data-theme='panel'] .output-page__grid .output-frame__viewport {
+  padding-inline: 10px;
+}
+
+/* Side by side, each panel is narrow: one label column. */
+[data-theme='panel'] .output-page__grid .output-panel__meta {
+  grid-template-columns: max-content 1fr;
+}
+
+/* A model id (Target, Reported model) needs the readout's whole width: its label goes above it (./wide.css).
+   The field adds no box here (display: contents), so its label and value span the grid themselves. */
+[data-theme='panel'] .output-panel__field--id > :is(dt, dd) {
+  grid-column: 1 / -1;
+}
+
+[data-theme='panel'] .output-panel__field--id > dd {
+  margin-top: -0.3rem;
+}
+
+[data-theme='panel'] .output-panel__meta dt,
+[data-theme='panel'] .scoring__meta dt {
+  opacity: 1;
+  color: var(--panel-ink-2);
+  font: max(12px, 0.75rem)/1.9 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .output-panel__flagged {
+  border-left-color: var(--panel-accent-mark);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--panel-accent) 8%, transparent);
+}
+
+/* ── manual run and settings: fieldsets become modules with an engraved label strip ───────────────── */
+
+[data-theme='panel'] .export__form fieldset,
+[data-theme='panel'] .manual-run fieldset,
+[data-theme='panel'] .settings__form fieldset,
+[data-theme='panel'] .settings__preset {
+  padding: 1.25rem;
+}
+
+/* The legend is the module's top strip (it floats inside the box, ./wide.css). */
+[data-theme='panel'] .export__form legend,
+[data-theme='panel'] .manual-run legend,
+[data-theme='panel'] .settings legend,
+[data-theme='panel'] .launch legend {
+  padding: 0 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--panel-engrave);
+  color: var(--panel-ink);
+  font: 600 1.0714rem/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .export__field,
+[data-theme='panel'] .manual-run label,
+[data-theme='panel'] .settings__label,
+[data-theme='panel'] .accounts__field > label,
+[data-theme='panel'] .settings__row > label,
+[data-theme='panel'] .settings__member,
+[data-theme='panel'] .settings__check {
+  color: var(--panel-ink-2);
+  font: var(--panel-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The controls inside a label keep their own case; the member's own labels (Family, Model, …) do not. */
+[data-theme='panel'] .export__field > :is(input, select, textarea),
+[data-theme='panel'] .manual-run label > :is(input, select, textarea),
+[data-theme='panel'] .settings__member :is(input, select, textarea),
+[data-theme='panel'] .settings__check > :is(input, select, textarea) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme='panel'] .export__hint,
+[data-theme='panel'] .manual-run__hint,
+[data-theme='panel'] .settings__hint {
+  color: var(--panel-ink-2);
+  opacity: 1;
+  font-size: 0.8929rem;
+}
+
+[data-theme='panel'] .settings__meta {
+  opacity: 1;
+  color: var(--panel-ink-2);
+  font-style: normal;
+}
+
+[data-theme='panel'] .settings__intro,
+[data-theme='panel'] .export__intro,
+[data-theme='panel'] .manual-run > p {
+  color: var(--panel-ink-2);
+}
+
+[data-theme='panel'] .settings > section + section {
+  margin-top: 2rem;
+}
+
+[data-theme='panel'] .settings > section > .settings__hint {
+  margin-bottom: 1rem;
+}
+
+[data-theme='panel'] .settings__setting {
+  padding: 0.6rem 0 0.6rem 0.75rem;
+  border-left-width: 3px;
+  border-radius: 2px;
+}
+
+[data-theme='panel'] .settings__setting + .settings__setting {
+  border-top: 1px dashed var(--line);
+}
+
+[data-theme='panel'] .settings__panel-row {
+  border-bottom-color: var(--line);
+}
+
+/* Fieldsets inside a preset plate are recessed, so the preset reads as one module. */
+[data-theme='panel'] .settings__preset fieldset {
+  border-radius: 10px;
+  background: var(--panel-face);
+  box-shadow: var(--panel-press);
+}
+
+[data-theme='panel'] .export__saved,
+[data-theme='panel'] .settings__saved {
+  color: var(--color-ok-ink);
+  opacity: 1;
+  font: max(12px, 0.7857rem) var(--font-mono);
+}
+
+[data-theme='panel'] .settings__problems,
+[data-theme='panel'] .export__problem,
+[data-theme='panel'] .manual-run__problem {
+  font-size: 0.9286rem;
+}
+
+/* ── blind scoring: rubric rows as key strips, the total on a small LCD ───────────────────────────── */
+
+[data-theme='panel'] .scoring__bar {
+  align-items: end;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--panel-ink-2);
+  font: max(12px, 0.7857rem) var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .scoring__bar h2 {
+  margin: 0 1rem 0 0;
+  color: var(--panel-ink);
+  letter-spacing: 0.01em;
+}
+
+[data-theme='panel'] .scoring__layout > div:first-child {
+  position: sticky;
+  top: 1rem;
+  padding: 1.25rem;
+}
+
+[data-theme='panel'] .scoring__meta {
+  margin-top: 0.5rem;
+  padding: 0 0.25rem;
+  font-size: 0.9286rem;
+}
+
+[data-theme='panel'] .scoring__form {
+  padding: 0.5rem 1.25rem 1.25rem;
+}
+
+[data-theme='panel'] .scoring__form fieldset {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0.9rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 var(--panel-engrave);
+}
+
+[data-theme='panel'] .scoring__form legend {
+  float: left;
+  grid-column: 1;
+  padding: 0;
+  font: 600 1.0714rem var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .scoring__weight {
+  color: var(--panel-accent-ink);
+  opacity: 1;
+  font-family: var(--font-mono);
+  font-size: max(12px, 0.7857rem);
+}
+
+[data-theme='panel'] .scoring__points {
+  grid-column: 2;
+  grid-row: 1;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel-sunk);
+  box-shadow: var(--panel-press-field);
+}
+
+[data-theme='panel'] .scoring__points label {
+  position: relative;
+  justify-content: center;
+  width: 2rem;
+  height: 1.85rem;
+  border-radius: 7px;
+  color: var(--panel-ink-2);
+  font: 0.8571rem var(--font-mono);
+}
+
+/* The radio stays in place and clickable over the whole key; only its look is hidden. */
+[data-theme='panel'] .scoring__points input {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+[data-theme='panel'] .scoring__points label:hover {
+  color: var(--panel-ink);
+}
+
+[data-theme='panel'] .scoring__points label:has(input:checked) {
+  background: var(--panel-key-dark);
+  color: var(--panel-accent-lit);
+  box-shadow:
+    0 0 0 1px var(--panel-edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  font-weight: 600;
+}
+
+/* The ring sits outside the key, on the rail, so it shows on a picked (dark) key as well as on a light one,
+   and paints over the neighbouring keys. */
+[data-theme='panel'] .scoring__points label:has(input:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--panel-accent-ink);
+  outline-offset: 2px;
+}
+
+[data-theme='panel'] .scoring__anchors,
+[data-theme='panel'] .scoring__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--panel-ink-2);
+  font-size: 0.8929rem;
+  opacity: 1;
+}
+
+[data-theme='panel'] .scoring__anchors b {
+  display: inline-block;
+  width: 1.1rem;
+  color: var(--panel-ink-2);
+  font: 400 max(12px, 0.7857rem) var(--font-mono);
+}
+
+/* A criterion that does not apply: its text stays readable, its keys show as disabled. */
+[data-theme='panel'] .scoring__na {
+  opacity: 1;
+  color: var(--panel-ink-2);
+}
+
+[data-theme='panel'] .scoring__na legend {
+  color: var(--panel-ink-2);
+}
+
+[data-theme='panel'] .scoring__na .scoring__points label {
+  color: var(--panel-ink-3);
+}
+
+[data-theme='panel'] .scoring__comment {
+  margin-top: 1rem;
+  color: var(--panel-ink-2);
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .scoring__comment textarea {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The total on a small dark LCD. */
+[data-theme='panel'] .scoring__overall {
+  position: relative;
+  margin: 1rem 0;
+  padding: 0.8rem 1rem 0.8rem 2.1rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--panel-bezel-top), var(--screen-bg));
+  color: var(--screen-ink);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.6),
+    0 0 0 1px var(--panel-edge-2),
+    0 1px 0 var(--panel-highlight);
+  font: 400 1rem var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The saved total is a side note on the LCD: smaller, and never split over two lines. */
+[data-theme='panel'] .scoring__saved {
+  font-size: 0.8571rem;
+  white-space: nowrap;
+}
+
+[data-theme='panel'] .scoring__overall::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--panel-accent);
+  box-shadow: 0 0 8px var(--panel-accent);
+}
+
+[data-theme='panel'] .scoring__done {
+  border-left-color: var(--color-ok);
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-raised);
+}
+
+/* ── results: the chart on a dot-grid plate ───────────────────────────────────────────────────────── */
+
+[data-theme='panel'] .results__filters {
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1.25rem;
+  color: var(--panel-ink-2);
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .results__filters select {
+  margin-left: 0.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme='panel'] .results__summary {
+  color: var(--panel-ink-2);
+  font-size: 0.9286rem;
+}
+
+/* The plate runs the width of the table under it and the chart fills it (--results-chart-fill, read by
+   ResultsPage), so a wide screen shows a wide chart instead of a small plate beside empty face. A chart with
+   more bars than fit still scrolls inside the plate. */
+[data-theme='panel'] .results__chart {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+
+[data-theme='panel'] .results__chart figcaption,
+[data-theme='panel'] .results__table caption {
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .results__legend {
+  margin: 0.75rem 0 1rem;
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='panel'] .results__swatch {
+  border-radius: 50%;
+}
+
+[data-theme='panel'] .results__chart-scroll {
+  padding: 0.75rem 0.5rem 0.6rem;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle, var(--panel-dot) 1px, transparent 1.2px) 0 0 / 12px 12px,
+    var(--panel-face);
+  box-shadow: var(--panel-press);
+}
+
+[data-theme='panel'] .results-chart__grid {
+  stroke-dasharray: 1 3;
+}
+
+/* The axis labels come out of ResultsChart at 12 px; the theme sizes them with the rest of its type. */
+[data-theme='panel'] .results-chart__axis text {
+  font-family: var(--font-mono);
+  font-size: max(12px, 0.75rem);
+}
+
+[data-theme='panel'] .results__table {
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='panel'] .results__table tbody th {
+  white-space: nowrap;
+}
+
+/* Score columns line up on the right, so their digits do. */
+[data-theme='panel'] .results__table :is(td, thead th:not(:first-child)) {
+  text-align: right;
+}
+
+[data-theme='panel'] .results__table caption {
+  padding-bottom: 0.75rem;
+}
+
+[data-theme='panel'] .results__outputs {
+  padding: 1rem 1.25rem;
+}
+
+[data-theme='panel'] fieldset {
+  border-color: var(--line);
+  border-radius: 10px;
+}
+
+/* ── prompts: the list and the facts on plates, the composed text on a recessed readout ────────────── */
+
+[data-theme='panel'] .prompts__intro,
+[data-theme='panel'] .prompts__hint,
+[data-theme='panel'] .prompts__variant-meta,
+[data-theme='panel'] .prompts__title {
+  color: var(--panel-ink-2);
+}
+
+[data-theme='panel'] .prompts__hint,
+[data-theme='panel'] .prompts__variant-meta {
+  font-size: 0.8929rem;
+}
+
+[data-theme='panel'] .prompts__table {
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='panel'] .prompts__table caption,
+[data-theme='panel'] .prompts__facts dt {
+  color: var(--panel-ink-2);
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .prompts__table caption {
+  padding-bottom: 0.75rem;
+}
+
+[data-theme='panel'] .prompts > .prompts__facts,
+[data-theme='panel'] .prompts__variant {
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--panel-raised);
+  box-shadow: var(--panel-raise);
+}
+
+[data-theme='panel'] .prompts__variant .prompts__facts {
+  margin-top: 0;
+}
+
+[data-theme='panel'] .prompts__facts dd {
+  font: 0.8571rem/1.5 var(--font-mono);
+}
+
+/* A set line height: with `normal` the 600 face's own metrics set the picked variant 3 px lower. */
+[data-theme='panel'] .prompts__variants {
+  font: 0.8571rem/1.5 var(--font-mono);
+}
+
+/* Only the 400 and 600 faces are bundled (themes/fonts.ts); bold would be synthesised. */
+[data-theme='panel'] .prompts__variants a[aria-current] {
+  font-weight: 600;
+}
+
+/* The title keeps the heading's own face, the only Barlow weight bundled; the colour sets it apart. */
+[data-theme='panel'] .prompts__title {
+  font-weight: 600;
+}
+
+[data-theme='panel'] .prompts__text {
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel-sunk);
+  color: var(--panel-ink);
+  box-shadow: var(--panel-press-field);
+  font: 0.8571rem/1.55 var(--font-mono);
+}
+
+/* ── launch dialog and run board ──────────────────────────────────────────────────────────────────── */
+
+[data-theme='panel'] .launch fieldset,
+[data-theme='panel'] .board__batch,
+[data-theme='panel'] .board__archive {
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel-raised);
+  box-shadow: var(--panel-raise);
+}
+
+[data-theme='panel'] .launch__intro,
+[data-theme='panel'] .launch__hint,
+[data-theme='panel'] .board__hint,
+[data-theme='panel'] .board__line {
+  color: var(--panel-ink-2);
+  opacity: 1;
+}
+
+[data-theme='panel'] .launch__setting {
+  padding: 0.5rem 0 0.5rem 0.75rem;
+  border-left-width: 3px;
+}
+
+/* The batch note is a module of its own, like the fieldsets around it. */
+[data-theme='panel'] .launch__form > .launch__setting {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel-raised);
+  box-shadow: var(--panel-raise);
+}
+
+[data-theme='panel'] .launch__setting ~ .launch__setting {
+  border-top: 1px dashed var(--line);
+}
+
+[data-theme='panel'] .launch__setting > label,
+[data-theme='panel'] .board__stream,
+[data-theme='panel'] .board__counts {
+  color: var(--panel-ink-2);
+  opacity: 1;
+  font: var(--panel-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .board__stream[data-stream='reconnecting'] {
+  color: var(--color-warn);
+}
+
+/* Where a value comes from, sometimes a whole sentence: small mono, but in its own case. */
+[data-theme='panel'] .launch__source {
+  color: var(--panel-ink-2);
+  opacity: 1;
+  font: 0.8214rem/1.45 var(--font-mono);
+}
+
+/* Each provider instance sits in its own recessed well. */
+[data-theme='panel'] .launch__instance {
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel-face);
+  box-shadow: var(--panel-press);
+}
+
+[data-theme='panel'] .launch__instance-name,
+[data-theme='panel'] .board__runs td:first-child {
+  font: 600 0.8571rem var(--font-mono);
+}
+
+[data-theme='panel'] .launch__accounts,
+[data-theme='panel'] .launch__estimate {
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='panel'] .launch__accounts th {
+  color: var(--panel-ink-2);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='panel'] .launch__fake {
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--color-warn) 10%, transparent);
+}
+
+[data-theme='panel'] .launch__actions button {
+  padding: 0.6rem 1.1rem;
+  font: max(12px, 0.75rem)/1.3 var(--font-mono);
+}
+
+/* Prompt slugs stay as written: uppercase would turn koi-pond@v1 into a different-looking name. */
+[data-theme='panel'] .launch__choices label {
+  font: 0.8571rem var(--font-mono);
+}
+
+/* Hosts as small plates with a power LED, all as tall as the tallest. */
+[data-theme='panel'] .board__hosts {
+  align-items: stretch;
+}
+
+[data-theme='panel'] .board__hosts li {
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--panel-raised);
+  box-shadow: var(--panel-raise);
+  font-size: 0.9286rem;
+}
+
+[data-theme='panel'] .board__batch[data-marked] {
+  box-shadow:
+    var(--panel-raise),
+    0 0 0 2px var(--panel-accent-mark);
+}
+
+/* Card titles on the run board are module titles, like the legends of the forms. */
+[data-theme='panel'] :is(.board__batch, .board__archive) h3 {
+  color: var(--panel-ink);
+  font: 600 1.0714rem/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+[data-theme='panel'] .board__thread {
+  font-family: var(--font-mono);
+}
+
+/* ── laptop height: the readout beside a single piece stays compact enough to read above the fold ──── */
+
+/* Up to 1200 px high, which covers a 2048 x 1152 window. */
+@media (min-width: 1400px) and (max-height: 1200px) {
+  [data-theme='panel'] .output-page__single .output-panel__meta {
+    gap: 0.1rem 1rem;
+    padding-block: 0.7rem;
+    font-size: 0.8571rem;
+  }
+
+  [data-theme='panel'] .output-page__single .output-panel__meta dt {
+    line-height: 1.7;
+  }
+
+  [data-theme='panel'] .output-page__single .turn-metrics .output-panel__meta {
+    margin-top: 0.6rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  [data-theme='panel'] body {
+    padding: 0.5rem;
+  }
+
+  [data-theme='panel'] main {
+    padding: 0 1rem 2rem;
+    border-radius: 16px;
+  }
+
+  [data-theme='panel'] .app-header {
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem 1rem;
+    padding-top: 2.5rem;
+  }
+
+  [data-theme='panel'] .app-header__tag {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  [data-theme='panel'] .theme-picker {
+    grid-column: 2;
+  }
+
+  /* Hidden from sight only: the label still names the select for a screen reader. */
+  [data-theme='panel'] .theme-picker__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-theme='panel'] .app-header nav {
+    grid-row: 3;
+    justify-self: stretch;
+  }
+
+  [data-theme='panel'] .app-header nav a {
+    padding: 0.45rem 0.6rem;
+    font-size: max(12px, 0.75rem);
+  }
+
+  [data-theme='panel'] h2 {
+    font-size: 1.9286rem;
+  }
+
+  /* The run table is wider than a phone. As a block it scrolls inside its plate instead of pushing the page
+     sideways past the device frame; its rows still lay out as a table. */
+  [data-theme='panel'] .run-list table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  [data-theme='panel'] .output-panel,
+  [data-theme='panel'] .export__form fieldset,
+  [data-theme='panel'] .manual-run fieldset,
+  [data-theme='panel'] .settings__form fieldset,
+  [data-theme='panel'] .settings__preset {
+    padding: 1rem 0.85rem;
+  }
+
+  [data-theme='panel'] .output-panel__meta {
+    grid-template-columns: max-content 1fr;
+    padding: 0.85rem;
+  }
+
+  [data-theme='panel'] .results__chart {
+    padding: 1rem 0.75rem 0.5rem;
+  }
+
+  [data-theme='panel'] .results__table th,
+  [data-theme='panel'] .results__table td {
+    padding: 0.6rem 0.5rem;
+  }
+
+  [data-theme='panel'] .results__table tbody th {
+    white-space: normal;
+  }
+
+  [data-theme='panel'] .results__table thead th {
+    letter-spacing: 0.06em;
+  }
+
+  [data-theme='panel'] .scoring__layout > div:first-child {
+    position: static;
+  }
+}

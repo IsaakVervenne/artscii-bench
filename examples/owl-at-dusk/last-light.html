@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last light</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d1c; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// An owl built from soft shapes on a character grid. Each cell gets a tone and a colour, and the tone picks the
+// glyph. The light comes from the left: warm on that side, blue and violet on the other.
+const RAMP = " .'`,:;~+=xo*XO%#&@";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let w, h, cw, ch, cols, rows, unit, cx, cy, still = [];
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const mix = (a, b, v) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, a[2] + (b[2] - a[2]) * v];
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const ell = (x, y, ex, ey, rx, ry) => Math.hypot((x - ex) / rx, (y - ey) / ry);
+
+const WARM = [255, 178, 96], COOL = [84, 92, 176], BROWN = [176, 122, 78], CREAM = [255, 226, 186];
+
+/** What the cell at (x, y) shows, in units where the owl is about 1.6 high and y points down. */
+function look(x, y, blink) {
+  const side = clamp(0.5 - x * 0.95);
+  const lit = (base, tone) => ({ tone, rgb: mix(mix(COOL, base, 0.34), mix(base, WARM, 0.42), side) });
+
+  // Eyes and beak.
+  for (const s of [-1, 1]) {
+    const d = ell(x, y, s * 0.168, -0.39, 0.108, 0.108);
+    if (d < 1) {
+      if (Math.abs(y + 0.39) > 0.108 * (1 - blink)) return lit(BROWN, 0.5 + 0.2 * Math.sin(y * 90));
+      if (ell(x, y, s * 0.168 - 0.026, -0.42, 0.024, 0.024) < 1) return { tone: 1, rgb: [255, 255, 250] };
+      if (d < 0.55) return { tone: 0.16, rgb: [40, 26, 40] };
+      if (d > 0.88) return { tone: 0.3, rgb: [80, 48, 40] };
+      return { tone: 0.95, rgb: mix([214, 120, 40], [255, 206, 74], side) };
+    }
+  }
+  const beak = y > -0.35 && y < -0.2 && Math.abs(x) < 0.042 * Math.sin(((y + 0.35) / 0.15) * 2.6 + 0.5);
+  if (beak) return { tone: 0.8 - x * 6, rgb: mix([120, 104, 110], [255, 214, 140], side) };
+
+  // Talons over the branch.
+  for (const s of [-1, 1])
+    for (let k = -1; k <= 1; k++) {
+      const d = ell(x, y, s * 0.16 + k * 0.05, 0.735, 0.024, 0.062);
+      if (d < 1) return { tone: 0.9 - 0.4 * d, rgb: mix([110, 100, 130], [255, 208, 128], side) };
+    }
+
+  // Ear tufts.
+  for (const s of [-1, 1]) {
+    const v = (y + 0.93) / 0.27;
+    if (v > 0 && v < 1) {
+      const mid = s * (0.36 - 0.1 * v), half = 0.012 + 0.075 * v;
+      if (Math.abs(x - mid) < half) return lit(BROWN, 0.45 + 0.3 * side + 0.18 * Math.sin(x * 120 + y * 30));
+    }
+  }
+
+  // Head, with the face disc.
+  const head = ell(x, y, 0, -0.38, 0.4, 0.34);
+  if (head < 1) {
+    const disc = Math.min(ell(x, y, -0.165, -0.37, 0.205, 0.235), ell(x, y, 0.165, -0.37, 0.205, 0.235));
+    if (disc < 1) {
+      const ex = x < 0 ? -0.168 : 0.168, a = Math.atan2(y + 0.39, x - ex), r = Math.hypot(x - ex, y + 0.39);
+      const rays = 0.5 + 0.5 * Math.sin(a * 22);
+      if (disc > 0.9) return lit([92, 56, 44], 0.38 + 0.2 * side);
+      return lit(CREAM, 0.42 + 0.26 * side + 0.2 * rays - 0.5 * Math.max(0, r - 0.15));
+    }
+    const brow = Math.abs(y + 0.55 + Math.abs(x) * 0.42) < 0.035 && Math.abs(x) < 0.3;
+    if (brow) return lit(CREAM, 0.78);
+    const speck = Math.sin(x * 70 + Math.sin(y * 50) * 2) * Math.sin(y * 62);
+    return lit(BROWN, 0.5 + 0.22 * speck + 0.2 * side - 0.22 * smooth(0.75, 1, head));
+  }
+
+  // Wings folded over the body, then the breast; both in rows of scalloped feathers.
+  const body = ell(x, y, 0, 0.2, 0.44, 0.6);
+  if (body < 1 && y < 0.76) {
+    const wing = Math.abs(x) > 0.25 - 0.12 * smooth(-0.1, 0.7, y) + 0.05 * Math.sin(y * 5);
+    const size = wing ? 0.088 : 0.07;
+    const line = Math.floor(y / size), shift = line % 2 ? 0.5 : 0;
+    const fx = ((x / size + shift + 50) % 1) - 0.5, fy = y / size - line;
+    const edge = Math.abs(fy - (1 - 1.9 * fx * fx) * 0.94);
+    const edgeTone = smooth(0.24, 0, edge);
+    const shade = 0.24 * smooth(0.72, 1, body);
+    if (wing) return lit(mix(BROWN, [110, 72, 58], 0.4), 0.36 + 0.34 * edgeTone + 0.16 * side - shade);
+    const bar = Math.abs(fx) < 0.16 && fy < 0.72;
+    return bar ? lit([120, 70, 48], 0.5) : lit(CREAM, 0.46 + 0.32 * edgeTone + 0.2 * side - shade);
+  }
+  // Tail under the branch.
+  if (y > 0.6 && y < 1.02 && Math.abs(x) < 0.17 - 0.1 * (y - 0.6))
+    if (y > 0.8) return lit(BROWN, 0.36 + 0.24 * Math.abs(Math.sin(x * 42)) + 0.12 * side - 0.2 * (y - 0.8));
+
+  // The branch, with twigs and leaves.
+  const by = 0.77 + 0.05 * Math.sin(x * 1.7 + 0.4), thick = 0.062 - 0.012 * x;
+  if (Math.abs(y - by) < thick) {
+    const v = (y - by) / thick, bark = Math.sin(x * 34 + Math.sin(y * 60 + x * 5) * 2);
+    return lit([124, 88, 74], 0.5 - 0.28 * v + 0.16 * bark);
+  }
+  for (const [tx, dir, len] of [[-0.78, -1, 0.3], [0.7, 1, 0.34], [1.12, -1, 0.24]]) {
+    const v = (by - y) / len;
+    if (v > 0 && v < 1) {
+      const mid = tx + dir * 0.16 * v;
+      if (Math.abs(x - mid) < 0.012) return lit([124, 88, 74], 0.5);
+      for (const k of [0.45, 0.72, 0.98]) {
+        const s = k === 0.72 ? -1 : 1;
+        const d = ell(x, y, tx + dir * 0.16 * k + s * 0.062, by - k * len - 0.012, 0.062, 0.027);
+        if (d < 1) return lit([116, 142, 84], 0.76 - 0.3 * d);
+      }
+    }
+  }
+  return null;
+}
+
+function sky(col, row, x, y) {
+  const v = row / rows;
+  const top = [40, 48, 112], middle = [150, 84, 128], low = [255, 150, 84];
+  const rgb = v < 0.55 ? mix(top, middle, v / 0.55) : mix(middle, low, (v - 0.55) / 0.45);
+  const moon = ell(x, y, 0.92, -0.74, 0.13, 0.13), bite = ell(x, y, 0.975, -0.775, 0.122, 0.122);
+  if (moon < 1 && bite > 1) return { tone: 0.72, rgb: [255, 240, 206] };
+  const cloud = Math.sin(x * 2.1 + y * 7) + Math.sin(x * 5.3 - y * 11 + 2) * 0.5;
+  const tone = 0.08 + 0.17 * v * v + 0.06 * Math.max(0, cloud) * smooth(0.35, 0.8, v);
+  if (v < 0.5 && hash(col, row) > 0.993) return { tone: 0, rgb: [230, 232, 255], star: hash(row, col) };
+  return { tone: tone + (hash(col * 3, row) - 0.5) * 0.07, rgb, back: true };
+}
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  w = innerWidth;
+  h = innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  unit = Math.min(h / 2.12, w / 1.5);
+  const font = Math.max(7, unit / 36);
+  cw = font * 0.61;
+  ch = font;
+  cols = Math.ceil(w / cw);
+  rows = Math.ceil(h / ch);
+  cx = w / 2;
+  cy = h * 0.5 - unit * 0.04;
+  ctx.font = "700 " + font + "px ui-monospace, Menlo, Consolas, monospace";
+  ctx.textBaseline = "top";
+  paint(0, 0);
+}
+
+function paint(blink, t) {
+  ctx.fillStyle = "#0b0d1c";
+  ctx.fillRect(0, 0, w, h);
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++) {
+      const x = ((col + 0.5) * cw - cx) / unit, y = ((row + 0.5) * ch - cy) / unit;
+      const at = look(x, y, blink) || sky(col, row, x, y);
+      let g, l;
+      if (at.star !== undefined) {
+        const shine = 0.55 + 0.45 * Math.sin(t * (0.6 + at.star) + at.star * 60);
+        g = shine > 0.7 ? "+" : ".";
+        l = 0.4 + 0.6 * shine;
+      } else {
+        const tone = clamp(at.tone);
+        g = RAMP[Math.round(tone * (RAMP.length - 1))];
+        l = at.back ? 0.42 + tone * 0.9 : 0.4 + tone * 0.7;
+      }
+      if (g === " ") continue;
+      ctx.fillStyle = "rgb(" + Math.min(255, at.rgb[0] * l | 0) + "," + Math.min(255, at.rgb[1] * l | 0) + "," + Math.min(255, at.rgb[2] * l | 0) + ")";
+      ctx.fillText(g, col * cw, row * ch);
+    }
+}
+addEventListener("resize", resize);
+resize();
+
+// A still piece with a little life: the stars shimmer a few times a second, and now and then the owl blinks.
+let drawn = 0;
+function frame(now) {
+  const t = now / 1000, beat = t % 6.4;
+  const blink = beat > 6.1 ? Math.sin(((beat - 6.1) / 0.3) * Math.PI) : 0;
+  if (blink > 0 || now - drawn > 240) {
+    paint(blink, t);
+    drawn = now;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

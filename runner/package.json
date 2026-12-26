@@ -1,0 +1,23 @@
+{
+  "name": "@artscii/runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "build": "tsc -p .",
+    "typecheck": "tsc -p .",
+    "mcp-signin": "node --env-file-if-exists=../.env src/t3cli/mcp-signin-cli.ts"
+  },
+  "dependencies": {
+    "@artscii/shared": "0.0.0",
+    "better-sqlite3": "13.1.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0"
+  }
+}

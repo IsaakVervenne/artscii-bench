@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>interaction pass slow</title>
+<style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// pass.html answering late: every pointer event reaches the drawing 200 ms after it happened, the way a piece that
+// eases or queues its input does. The light follows where the pointer was, and a click's ripple starts late.
+const LAG_MS = 200;
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let pointer = null;
+const ripples = [];
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener('resize', fit);
+addEventListener('pointermove', (e) => {
+  const p = { x: e.clientX, y: e.clientY };
+  setTimeout(() => { pointer = p; }, LAG_MS);
+});
+addEventListener('pointerdown', (e) => {
+  const r = { x: e.clientX, y: e.clientY };
+  setTimeout(() => { ripples.push({ ...r, t: performance.now() }); }, LAG_MS);
+});
+function draw(t) {
+  ctx.fillStyle = '#05070d';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = '12px monospace';
+  for (let y = 0; y < c.height; y += 16) {
+    for (let x = 0; x < c.width; x += 10) {
+      let lit = 0;
+      if (pointer) lit = Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / 90);
+      for (const r of ripples) {
+        const radius = (t - r.t) * 0.25;
+        const d = Math.abs(Math.hypot(x - r.x, y - r.y) - radius);
+        if (d < 12 && radius < 400) lit = Math.max(lit, 1 - d / 12);
+      }
+      ctx.fillStyle = lit > 0 ? `hsl(${190 + lit * 60} 90% ${25 + lit * 50}%)` : '#1d3b4a';
+      ctx.fillText(lit > 0.5 ? '@' : lit > 0 ? 'o' : (x + y) % 3 ? '~' : '.', x, y + 12);
+    }
+  }
+  ctx.font = 'bold 18px monospace';
+  for (let i = 0; i < 6; i++) {
+    const x = (0.5 + 0.4 * Math.sin(t * 0.0004 + i)) * c.width;
+    const y = (0.5 + 0.4 * Math.cos(t * 0.0003 + i * 2)) * c.height;
+    ctx.fillStyle = `hsl(${50 + i * 40} 90% 65%)`;
+    ctx.fillText('*', x, y);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>

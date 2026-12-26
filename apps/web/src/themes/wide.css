@@ -1,0 +1,375 @@
+/* Layout shared by the designed themes: how pages use a wide screen, plus the few structural rules
+   both skins need. Every rule is scoped to :root:is([data-theme='panel'], [data-theme='wire']), so plain
+   keeps its one-column layout untouched, and a new page's wide layout is written here once instead of in
+   every theme. The skins (./panel.css, ./wire.css) set colours, borders and type. Two layouts need markup
+   that plain never sees or renders as before: the settings columns (./layout.ts) and the launch dialog's
+   target side (display: contents outside a designed theme, LaunchPage.css). */
+
+/* A floated legend is laid out inside the box like any child, so it can carry the card's top strip. */
+:root:is([data-theme='panel'], [data-theme='wire'])
+  :is(.manual-run, .settings, .launch, .export)
+  legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 0.25rem;
+}
+
+/* An id in running text (components/Id.tsx) moves to the next line whole when it fits there, instead of
+   breaking at a hyphen ("claude-" / "opus-5-5"). Only an id longer than the whole line still breaks inside,
+   so nothing overflows its card. */
+:root:is([data-theme='panel'], [data-theme='wire']) .id-text {
+  display: inline-block;
+  /* An inline block's baseline is that of its last line, so an id that does break would pull the label beside
+     it (baseline-aligned in the readouts) down to its last line. Hung from the top, the line keeps the
+     baseline of its first line. */
+  vertical-align: top;
+}
+
+/* In a table the column itself grows, so there the id stays inline and does not wrap: the column then gets the
+   whole id as its minimum width, and the no-break space before " · family" keeps the dot with it. As an inline
+   block the column shrank to the id's longest piece and broke it at a hyphen anyway. */
+:root:is([data-theme='panel'], [data-theme='wire']) :is(td, th) .id-text {
+  display: inline;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+/* The page stylesheets size hints at 0.9em of their parent, which is 11.6 px in a 12.9 px table cell or
+   choice label (measured on 1500 and 2000 px). The themes keep that size, but never below
+   12 px. */
+:root:is([data-theme='panel'], [data-theme='wire'])
+  :is(.launch__hint, .board__hint, .export__hint) {
+  font-size: max(12px, 0.9em);
+}
+
+/* With many targets the results matrix is wider than the page once its target ids no longer break; it scrolls
+   inside its own box instead of the page. The export page's clip table does the same with its file names, and
+   the launch estimate's per-account table when a long account label or wait note outgrows its card. */
+:root:is([data-theme='panel'], [data-theme='wire'])
+  :is(.results__table-scroll, .export__scroll, .launch__accounts-scroll) {
+  overflow-x: auto;
+}
+
+/* A fieldset's UA style is min-inline-size: min-content, so in the two-column forms it grew to its widest
+   content (the estimate's per-account table) past its minmax(0, 1fr) column and past the card beside it
+  . At 0 it keeps to its column, and what is wider scrolls inside it. */
+:root:is([data-theme='panel'], [data-theme='wire']) :is(.launch__form, .manual-run) > fieldset {
+  min-inline-size: 0;
+}
+
+/* In the estimate's half-width card the wait note ("none, 1 at a time") is what kept the per-account table wider
+   than the card at 1500 px; it may take two even lines there, so the table fits instead of scrolling.
+   The floor keeps it at two lines: without it the table gives the spare width to Limit and leaves Waits a
+   word per line. */
+:root:is([data-theme='panel'], [data-theme='wire']) .launch__waits {
+  min-width: 10ch;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Wireframe grid's card is narrower still: the reset time may go under the usage ("resets 2026-12-03" /
+   "03:25"; a hyphen before a digit never breaks), and the last column keeps no padding past the card's edge. */
+:root:is([data-theme='panel'], [data-theme='wire']) .launch__accounts .limit-summary__reset {
+  white-space: normal;
+}
+
+:root:is([data-theme='panel'], [data-theme='wire']) .launch__accounts :is(th, td):last-child {
+  padding-right: 0;
+}
+
+/* The run table's eight columns below 1800 px. A model id never breaks in a cell (above), so the other columns
+   give way: the time goes under its date, the flag key takes two lines and a flagged run's note wraps at 9rem
+   instead of 12rem. With the run error wrapping (each skin's .run-list__error) the table then stays inside its
+   card at 1500 px, where it ran 105 px past the screen in Control panel and past the column into the mosaic in
+   Wireframe grid. Each skin wraps Mode there too; its floor keeps it at two lines ("one-shot, web off," /
+   "subagents off"), since the table gave all its spare width to a long error and left Mode a word per line. */
+@media (max-width: 1799px) {
+  :root:is([data-theme='panel'], [data-theme='wire']) .run-list__mode {
+    min-width: 18ch;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .run-list__time {
+    white-space: normal;
+  }
+
+  /* RunList's date and time spans: the column breaks between them, never at a hyphen of the date. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .run-list__time > span {
+    white-space: nowrap;
+  }
+
+  /* The 9rem floor, the flagged note's, keeps the key at two lines: without it the table gave the column only
+     the key's longest word, and Control panel stacked "Flag / as / entered / by / mistake" a word per line. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .run-list .run-flag button {
+    min-width: 9rem;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .run-list .run-flag__note {
+    min-width: 9rem;
+  }
+}
+
+/* A one-line text field never runs the width of a 2400 px column; 200 characters fit in 48rem. */
+:root:is([data-theme='panel'], [data-theme='wire']) .launch input[type='text'] {
+  max-width: 48rem;
+}
+
+/* Prompt slugs, the parts of a target, statuses and thread ids never break at a hyphen. A target too long for
+   its row breaks between its parts ("host / instance / model"), and Notes keeps at least a third of the table,
+   so a long model id cannot squeeze the notes to a word per line. */
+:root:is([data-theme='panel'], [data-theme='wire'])
+  :is(
+    .board__runs td:first-child,
+    .board__target-part,
+    .board__thread-cell,
+    .board__thread,
+    .board__status[data-status]
+  ) {
+  white-space: nowrap;
+}
+
+:root:is([data-theme='panel'], [data-theme='wire']) .board__batch .board__runs th:last-child {
+  width: 33%;
+}
+
+/* "Add member" is a key the width of its label, like every other key, not a bar across the setting. */
+:root:is([data-theme='panel'], [data-theme='wire']) .settings__panel > button {
+  justify-self: start;
+}
+
+/* A judge's accounts label stays on the same line as its field. */
+:root:is([data-theme='panel'], [data-theme='wire']) .settings__accounts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The settings title block and the first group heading keep apart. */
+:root:is([data-theme='panel'], [data-theme='wire']) .settings > section > h3 {
+  margin-top: 2rem;
+}
+
+/* Target and Reported model hold a model id of up to ~42 characters. The themes give those two fields the
+   readout's whole width, with the label above (each skin, since the readouts differ), so the id stays on one
+   line instead of breaking at a hyphen ("claude-opus-5-5-20261120-" / "extended-thinking"). */
+:root:is([data-theme='panel'], [data-theme='wire']) .output-panel__field--id .id-text {
+  white-space: nowrap;
+}
+
+/* Side by side, the caption has the card's whole width and Reload goes under it, so "prompt by model" keeps a
+   model id of ~42 characters on one line (beside the key it broke at a hyphen). A caption of one or
+   two lines takes the same height, so the specs under it line up across the cards. */
+:root:is([data-theme='panel'], [data-theme='wire']) .output-page__grid .output-frame figcaption {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+:root:is([data-theme='panel'], [data-theme='wire'])
+  .output-page__grid
+  .output-frame
+  figcaption
+  > span {
+  flex: 1 1 100%;
+  min-height: 2lh;
+}
+
+/* A launch setting is label, control, then where the value comes from. The control gets room for its
+   longest option; a setting with no third part lets its control run to the end of the row, as in every theme
+   (pages/launch/LaunchPage.css). */
+@media (width > 40rem) {
+  :root:is([data-theme='panel'], [data-theme='wire']) .launch__setting {
+    grid-template-columns: minmax(8rem, 0.7fr) minmax(16rem, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+/* ── from 1400 px: the art gets the room, forms use two columns ──────────────────────────────────────── */
+
+@media (min-width: 1400px) {
+  /* One output: the screen takes the room and the specs sit beside it as a readout, so the whole piece fits
+     above the fold. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .output-page__single .output-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: start;
+  }
+
+  /* From 1800 px the column is wide enough for the art to outgrow the screen's height (16:10 of a 1900 px
+     column is taller than 1080 px), so its column stops at what fits above the fold: --art-column-max, set
+     by each theme from its own chrome above and below the piece. The readout beside it takes the rest, so
+     long ids fit on their line there instead of leaving an empty strip in the card. It keeps at least 26rem:
+     at 2000 x 1333 the art column reaches its maximum and 24rem left a 42-character model id 14 px into the
+     readout's padding; the art there still renders wider than in plain. */
+  @media (min-width: 1800px) {
+    :root:is([data-theme='panel'], [data-theme='wire']) .output-page__single .output-panel {
+      grid-template-columns: minmax(0, var(--art-column-max)) minmax(26rem, 1fr);
+    }
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .output-page__single .output-panel__flagged {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .output-page__single .output-panel__meta dd {
+    text-wrap: pretty;
+  }
+
+  /* The rubric keeps a reading width and the art takes the rest. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .scoring__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 30rem);
+  }
+
+  /* ── forms: the launch dialog, settings and a manual run use two columns of cards ── */
+
+  :root:is([data-theme='panel'], [data-theme='wire']) :is(.launch, .settings, .manual-run) {
+    max-width: none;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    :is(.launch__intro, .settings__intro, .manual-run > p:first-of-type) {
+    max-width: 60rem;
+  }
+
+  /* Preset and prompts side by side, the runs across the full width, then judges and the estimate, then the
+     note across the full width. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .launch__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+    align-items: start;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .launch__form > :not(fieldset),
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .launch__form
+    > fieldset:has(.launch__targets) {
+    grid-column: 1 / -1;
+  }
+
+  /* The runs card: host, mode, repeats and the switches down the left; the targets and their problem on the
+     right, as one block, so "Pick at least one target." sits right under the targets however long either
+     side is. The last row is flexible and takes whatever the taller side adds. */
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .launch__form
+    > fieldset:has(.launch__targets) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(6, auto) 1fr;
+    gap: 0 2.5rem;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .launch__form
+    > fieldset:has(.launch__targets)
+    > * {
+    grid-column: 1;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .launch__form
+    > fieldset:has(.launch__targets)
+    > legend {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .launch__form
+    > fieldset:has(.launch__targets)
+    > .launch__target-side {
+    display: grid;
+    grid-column: 2;
+    grid-row: 2 / -1;
+    align-self: start;
+    align-content: start;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  /* Before a host is picked, the hint stands where the targets will be, level with the host row. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .launch__targets > .launch__hint:only-child {
+    grid-column: 1 / -1;
+    margin: 0;
+    line-height: 2.25rem;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .launch__form
+    > fieldset:has(.launch__targets)
+    > .launch__warning {
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  /* Settings: two columns that each stack their own groups (SettingsPage renders them through
+     SETTINGS_COLUMNS in ./layout.ts), split by measured height so the columns end within one card of each
+     other, and no group changes column as the screen widens. The save bar runs under both columns. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .settings__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+    align-items: start;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .settings__column {
+    min-width: 0;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .settings__form > :not(.settings__column) {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .settings__form > .settings__actions {
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .settings > section:last-of-type {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+    align-items: start;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire'])
+    .settings
+    > section:last-of-type
+    > :not(.settings__preset) {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .settings > section:last-of-type > button {
+    justify-self: start;
+  }
+
+  /* A manual run: the prompt on the left, who answered and the answer on the right. The flexible fifth row
+     takes whatever the taller side adds, so the right-hand cards stay together; every card keeps its rows
+     at the top, so the title strips of the two columns line up. */
+  :root:is([data-theme='panel'], [data-theme='wire']) .manual-run {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr;
+    gap: 0 1.5rem;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .manual-run > * {
+    grid-column: 1 / -1;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .manual-run > fieldset {
+    align-content: start;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .manual-run > fieldset:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 3 / 6;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .manual-run > fieldset:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  :root:is([data-theme='panel'], [data-theme='wire']) .manual-run > fieldset:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 4;
+  }
+}

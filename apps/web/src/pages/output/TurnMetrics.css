@@ -1,0 +1,37 @@
+.turn-metrics {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-faint);
+}
+
+.turn-metrics__flag {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--color-warn);
+  background: color-mix(in srgb, var(--color-warn) 12%, transparent);
+}
+
+.turn-metrics__warn {
+  color: var(--color-warn);
+}
+
+/* The host config's files: names and short hashes, opened on demand. */
+.turn-metrics__host-config {
+  margin-top: 0.25rem;
+}
+
+.turn-metrics__host-config summary {
+  cursor: pointer;
+}
+
+.turn-metrics__host-config ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.turn-metrics__host-config li + li {
+  margin-top: 0.15rem;
+}

@@ -1,0 +1,112 @@
+.output-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1.5rem;
+}
+
+.output-panel__meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.output-panel__meta dt {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.output-panel__meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.output-panel__problem {
+  color: var(--color-danger);
+}
+
+.run-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.run-list th,
+.run-list td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  text-align: left;
+  vertical-align: top;
+}
+
+.run-list__failed {
+  color: var(--color-danger);
+}
+
+/* The judge tag of a judge run, drawn like the run board's (.board__kind) but on its own line above the
+   prompt, so the prompt column, which never wraps in a designed theme, gets no wider. */
+.run-list__kind {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.2rem;
+  padding: 0 0.3rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}
+
+.run-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0;
+}
+
+.run-flag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.run-flag__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.run-flag__form input {
+  min-width: 14rem;
+}
+
+.run-flag__note {
+  color: var(--color-warn);
+}
+
+/* A flagged run shown with "show flagged": dimmed, so it reads as not counting. A colour, not opacity, so its
+   link and a failed status keep their own colour (opacity left them at 3.8:1 and 2.5:1). */
+.run-list__flagged td {
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.run-list__flagged td:last-child {
+  color: inherit;
+}
+
+/* The status cell carries its own colour on the td, which the dimming rule above would replace with grey. */
+.run-list__flagged td.run-list__failed {
+  color: var(--color-danger);
+}
+
+.output-panel__flagged {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--color-warn);
+  background: color-mix(in srgb, var(--color-warn) 12%, transparent);
+}
+
+/* A field groups one label and its value so a theme can lay the pair out as a cell; here it adds no box. */
+.output-panel__field {
+  display: contents;
+}

@@ -1,0 +1,23 @@
+# LF for source and docs, so files behave the same on Windows, the Linux T3 hosts and in Docker
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary assets (sample images and videos for the image/video-to-ASCII tier, screenshots, fonts)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.zip binary
+*.sqlite binary
+*.db binary

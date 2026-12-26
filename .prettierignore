@@ -1,0 +1,27 @@
+# Prose and templates are wrapped by hand; Prettier would realign every table.
+*.md
+.github/
+.playbook.json
+package-lock.json
+/data/
+/outputs/
+/screenshots/
+dist/
+coverage/
+# One-off spike scripts and their recorded fixtures stay byte for byte as recorded.
+/spikes/
+# Render fixtures stand in for model outputs and are test inputs byte for byte (doctype case included).
+apps/server/test/fixtures/
+# The recordings of the t3 CLI are contract fixtures, kept byte for byte as recorded.
+runner/test/fixtures/
+# Check fixtures stand in for model outputs and are test inputs byte for byte.
+apps/server/src/checks/fixtures/
+workers/capture/src/checks/*/fixtures/
+# Pages that hang under input stand in for model outputs too.
+workers/capture/src/input/fixtures/
+# Pages that crash in the main or portrait run, outside checks/*/fixtures/ so the per-check fixture run skips them.
+workers/capture/src/checks/crash-fixtures/
+# Signed and unsigned outputs for the judge stripper: test inputs byte for byte.
+apps/server/src/judges/fixtures/
+# The example pieces stand in for model outputs: kept as written.
+examples/*/*.html

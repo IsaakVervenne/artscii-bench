@@ -1,0 +1,70 @@
+# Rubric v1 (plan section 6.1). Released in rubrics/lock.json: frozen byte for byte, a change is v2.yaml.
+# Each criterion is scored 1 to 5 against its anchors; 2 and 4 sit between them. A criterion that does not
+# apply to the prompt's tier is n/a. Overall = weighted mean of the applicable criteria, mapped 1 -> 0, 5 -> 100.
+version: 1
+title: Rubric v1
+criteria:
+  - id: fidelity
+    name: Fidelity
+    weight: 1.5
+    tiers: [static, animated, interactive, media]
+    anchors:
+      1: Ignores the brief
+      3: Subject recognisable, parts missing
+      5: Everything asked for, visibly
+  - id: glyph-craft
+    name: Glyph craft
+    weight: 1
+    tiers: [static, animated, interactive, media]
+    anchors:
+      1: Characters as noise or decoration
+      3: Ramp or glyph choice works in places
+      5: Glyph choice carries shape, shading and texture throughout
+  - id: visual-appeal
+    name: Visual appeal
+    weight: 1.5
+    tiers: [static, animated, interactive, media]
+    anchors:
+      1: Unpleasant or illegible
+      3: Pleasant but generic
+      5: Would stop a scroll
+  - id: motion
+    name: Motion
+    weight: 1
+    tiers: [animated, interactive, media]
+    anchors:
+      1: Static, janky or stuttering
+      3: Smooth but simple
+      5: Choreographed, eased, loops without a jump
+  - id: interaction
+    name: Interaction
+    weight: 1
+    tiers: [interactive]
+    anchors:
+      1: No response
+      3: Responds to input
+      5: Delightful and easy to discover, idles well
+  - id: conversion
+    name: Conversion
+    weight: 1
+    tiers: [media]
+    anchors:
+      1: Broken or unrecognisable
+      3: Recognisable
+      5: Faithful in tone and colour, controls work
+  - id: technical
+    name: Technical
+    weight: 1
+    tiers: [static, animated, interactive, media]
+    anchors:
+      1: Errors, breaks on resize
+      3: Works with glitches
+      5: Clean, smooth, fills any aspect ratio
+  - id: originality
+    name: Originality
+    weight: 1
+    tiers: [static, animated, interactive, media]
+    anchors:
+      1: Copy of a known demo
+      3: Competent variation
+      5: A surprising idea

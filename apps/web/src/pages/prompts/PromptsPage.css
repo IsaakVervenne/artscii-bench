@@ -1,0 +1,139 @@
+/* The Prompts page. Plain's look: a table like the results table and the composed text in a bordered box.
+   Colours come from the tokens only; the designed themes add their skin in panel.css, wire.css and wide.css. */
+
+.prompts h2 {
+  margin: 0 0 0.5rem;
+}
+
+.prompts__intro,
+.prompts__hint {
+  max-width: 60rem;
+}
+
+.prompts__hint,
+.prompts__variant-meta,
+.prompts__title {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.prompts__title {
+  font-weight: normal;
+}
+
+.prompts__problem {
+  color: var(--color-danger);
+}
+
+.prompts__back {
+  margin: 0 0 1rem;
+}
+
+/* Six columns do not fit a phone; the table scrolls in its own box, never the page. */
+.prompts__scroll {
+  overflow-x: auto;
+}
+
+.prompts__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.prompts__table caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.prompts__table th,
+.prompts__table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* Short names and words: the table scrolls on a phone rather than stacking "Koi" over "pond". */
+.prompts__table :is(tbody th, td) {
+  white-space: nowrap;
+}
+
+.prompts__num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prompts__runs a {
+  white-space: nowrap;
+}
+
+.prompts__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.prompts__facts dt {
+  font-size: 0.9em;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.prompts__facts dd {
+  margin: 0;
+}
+
+.prompts__wide {
+  grid-column: 1 / -1;
+}
+
+/* A SHA-256 is 64 characters without a break point; on a narrow screen it breaks anywhere instead of overflowing. */
+.prompts__hash {
+  overflow-wrap: anywhere;
+}
+
+.prompts__composed h3 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.prompts__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prompts__variants li {
+  display: grid;
+}
+
+.prompts__variants a[aria-current] {
+  font-weight: bold;
+  text-decoration-thickness: 2px;
+}
+
+.prompts__variant-meta {
+  font-size: 0.9em;
+}
+
+.prompts__variant {
+  margin: 1rem 0;
+}
+
+.prompts__copy {
+  display: block;
+  margin: 0 0 0.5rem;
+}
+
+/* The composed text keeps its own line breaks and wraps long lines, so the page never scrolls sideways. */
+.prompts__text {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  /* break-spaces, not pre-wrap: a line's trailing spaces would otherwise hang past the box's edge. */
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+}

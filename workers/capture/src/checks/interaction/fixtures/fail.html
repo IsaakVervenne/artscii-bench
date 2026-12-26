@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>interaction fail</title>
+<style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// A calm glyph pond with a few drifting fireflies that ignores the pointer: it animates, but nothing reacts.
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener('resize', fit);
+function draw(t) {
+  ctx.fillStyle = '#05070d';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = '12px monospace';
+  ctx.fillStyle = '#1d3b4a';
+  for (let y = 0; y < c.height; y += 16) {
+    for (let x = 0; x < c.width; x += 10) ctx.fillText((x + y) % 3 ? '~' : '.', x, y + 12);
+  }
+  ctx.font = 'bold 18px monospace';
+  for (let i = 0; i < 6; i++) {
+    const x = (0.5 + 0.4 * Math.sin(t * 0.0004 + i)) * c.width;
+    const y = (0.5 + 0.4 * Math.cos(t * 0.0003 + i * 2)) * c.height;
+    ctx.fillStyle = `hsl(${50 + i * 40} 90% 65%)`;
+    ctx.fillText('*', x, y);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "list",
+    "--project",
+    "<HOME>\\AppData\\Local\\artscii-spike",
+    "--base-dir",
+    "<HOME>\\AppData\\Local\\artscii-spike\\empty-t3-home",
+    "--json"
+  ],
+  "stdin": null,
+  "exitCode": 1,
+  "signal": null,
+  "wallMs": 733,
+  "stdout": "",
+  "stderr": "No running T3 Code server uses <HOME>\\AppData\\Local\\artscii-spike\\empty-t3-home. Start T3 Code, then retry."
+}

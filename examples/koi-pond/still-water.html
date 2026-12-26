@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still water</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04121a; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// A pond on a character grid. Fish are chains of points that follow their head; each cell near a chain takes the
+// glyph and colour of the body there. Ripples are rings that brighten and shift the water they pass through.
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const WATER = " ..,:-~=+*";
+const BODY = ".:=+*o#%@";
+let w, h, cw, ch, cols, rows, scale, glyph, colour;
+const pads = [], koi = [], ripples = [], food = [];
+const pointer = { x: 0, y: 0, seen: -1e9 };
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  w = innerWidth;
+  h = innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  scale = Math.sqrt(w * h) / 960;
+  const font = Math.max(9, 12.5 * scale);
+  cw = font * 0.61;
+  ch = font;
+  cols = Math.ceil(w / cw);
+  rows = Math.ceil(h / ch);
+  ctx.font = "600 " + font + "px ui-monospace, Menlo, Consolas, monospace";
+  ctx.textBaseline = "top";
+  glyph = new Array(cols * rows);
+  colour = new Array(cols * rows);
+  pads.length = 0;
+  for (const [x, y, r, notch] of [[0.13, 0.2, 66, 0.6], [0.21, 0.34, 42, 2.4], [0.88, 0.74, 74, 3.6], [0.79, 0.88, 46, 5.2], [0.9, 0.16, 38, 1.4]])
+    pads.push({ x: x * w, y: y * h, r: r * scale, notch });
+}
+addEventListener("resize", resize);
+resize();
+
+const PATTERNS = [
+  (v) => (v < 0.25 ? [255, 244, 232] : [255, 124, 32]),
+  (v, s) => (Math.sin(v * 13 + s * 2) > 0.1 ? [236, 52, 40] : [255, 246, 240]),
+  () => [255, 176, 48],
+  (v) => (v > 0.3 && v < 0.62 ? [232, 60, 44] : [252, 248, 244]),
+  (v, s) => (Math.sin(v * 9 - s * 3 + 2) > 0.35 ? [40, 44, 60] : [255, 138, 48]),
+  (v) => (v < 0.4 ? [238, 70, 40] : [255, 238, 224]),
+];
+const LINKS = 16;
+for (let i = 0; i < 6; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const x = w * (0.2 + 0.6 * Math.random()), y = h * (0.2 + 0.6 * Math.random());
+  const size = 0.82 + 0.4 * Math.random();
+  koi.push({ a, turn: 0, speed: 40, size, phase: i * 1.7, wander: Math.random() * 99, pattern: PATTERNS[i],
+    spine: Array.from({ length: LINKS }, (_, k) => ({ x: x - Math.cos(a) * k * 9, y: y - Math.sin(a) * k * 9 })) });
+}
+
+function follow(e) {
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  pointer.seen = performance.now();
+}
+addEventListener("pointermove", follow);
+addEventListener("pointerdown", (e) => {
+  follow(e);
+  ripples.push({ x: e.clientX, y: e.clientY, at: clock, power: 1 });
+  for (let i = 0; i < 5; i++)
+    food.push({ x: e.clientX + (Math.random() - 0.5) * 34 * scale, y: e.clientY + (Math.random() - 0.5) * 34 * scale, at: clock });
+});
+
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+let clock = 0;
+
+function swim(dt, now) {
+  for (let i = food.length - 1; i >= 0; i--) if (clock - food[i].at > 14) food.splice(i, 1);
+  for (let i = ripples.length - 1; i >= 0; i--) if (clock - ripples[i].at > 4) ripples.splice(i, 1);
+  // The three fish nearest to a pellet race for it; the rest keep to their own business.
+  const hungry = new Map();
+  for (const f of food) {
+    const near = [...koi].sort((a, b) => Math.hypot(a.spine[0].x - f.x, a.spine[0].y - f.y) - Math.hypot(b.spine[0].x - f.x, b.spine[0].y - f.y));
+    for (const k of near.slice(0, 3)) if (!hungry.has(k)) hungry.set(k, f);
+  }
+  const watched = now - pointer.seen < 2500;
+  koi.forEach((k, n) => {
+    const head = k.spine[0];
+    k.wander += dt;
+    let want = k.a + 0.9 * Math.sin(k.wander * 0.43 + k.phase) + 0.5 * Math.sin(k.wander * 0.19 + n);
+    let speed = 38 + 14 * Math.sin(k.wander * 0.6 + k.phase);
+    const pellet = hungry.get(k);
+    if (pellet) {
+      want = Math.atan2(pellet.y - head.y, pellet.x - head.x);
+      speed = 150;
+      if (Math.hypot(pellet.x - head.x, pellet.y - head.y) < 13 * scale) {
+        food.splice(food.indexOf(pellet), 1);
+        ripples.push({ x: head.x, y: head.y, at: clock, power: 0.35 });
+      }
+    } else if (watched) {
+      // Each fish keeps its own place on a ring around the pointer, so they never pile up on it.
+      const ring = clock * 0.35 + (n / koi.length) * Math.PI * 2;
+      const tx = pointer.x + Math.cos(ring) * 125 * scale, ty = pointer.y + Math.sin(ring) * 125 * scale;
+      want = Math.atan2(ty - head.y, tx - head.x);
+      speed = 45 + Math.min(70, Math.hypot(tx - head.x, ty - head.y) * 0.35);
+    }
+    const m = 70 * scale;
+    if (head.x < m || head.x > w - m || head.y < m || head.y > h - m) want = Math.atan2(h / 2 - head.y, w / 2 - head.x);
+    for (const other of koi) {
+      if (other === k) continue;
+      const dx = head.x - other.spine[4].x, dy = head.y - other.spine[4].y, d = Math.hypot(dx, dy);
+      if (d < 55 * scale) want += 0.8 * Math.sign(wrap(Math.atan2(dy, dx) - k.a)) * (1 - d / (55 * scale));
+    }
+    k.turn += (Math.max(-1.7, Math.min(1.7, wrap(want - k.a) * 1.6)) - k.turn) * Math.min(1, dt * 4);
+    k.a += k.turn * dt;
+    k.speed += (speed * scale - k.speed) * Math.min(1, dt * 2.5);
+    k.phase += dt * (2.2 + k.speed / (22 * scale));
+    const beat = k.a + 0.2 * Math.sin(k.phase);
+    head.x += Math.cos(beat) * k.speed * dt;
+    head.y += Math.sin(beat) * k.speed * dt;
+    const gap = 8.6 * scale * k.size;
+    for (let j = 1; j < LINKS; j++) {
+      const p = k.spine[j - 1], q = k.spine[j];
+      const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+      q.x = p.x + ((q.x - p.x) / d) * gap;
+      q.y = p.y + ((q.y - p.y) / d) * gap;
+    }
+  });
+}
+
+function set(col, row, g, c) {
+  if (col < 0 || row < 0 || col >= cols || row >= rows) return;
+  glyph[row * cols + col] = g;
+  colour[row * cols + col] = c;
+}
+
+function drawWater(t) {
+  for (let row = 0; row < rows; row++) {
+    const y = row * ch;
+    for (let col = 0; col < cols; col++) {
+      const x = col * cw;
+      let sx = x / scale, sy = y / scale, lift = 0;
+      for (const r of ripples) {
+        const age = t - r.at, d = Math.hypot(x - r.x, y - r.y) / scale, front = age * 130;
+        const near = (d - front) / 26;
+        if (near < -4 || near > 1.5) continue;
+        const wave = Math.cos(near * 3) * Math.exp(-near * near * 0.35) * r.power * Math.max(0, 1 - age / 4);
+        lift += wave * 0.62;
+        sx += wave * 14;
+      }
+      const v = Math.sin(sx * 0.018 + t * 0.5) + Math.sin(sy * 0.03 - t * 0.4 + sx * 0.006) + Math.sin((sx + sy) * 0.013 + t * 0.27);
+      const glint = Math.pow(Math.max(0, Math.sin(sx * 0.05 + Math.sin(sy * 0.07 + t) * 1.7 + t * 0.6)), 14) * Math.max(0, v - 0.6);
+      const light = 0.3 + v * 0.11 + glint * 0.35 + lift;
+      const g = WATER[Math.max(0, Math.min(WATER.length - 1, Math.round(light * (WATER.length - 1))))];
+      if (g === " ") { glyph[row * cols + col] = ""; continue; }
+      const l = Math.max(0, Math.min(1, light));
+      set(col, row, g, "rgb(" + ((20 + 150 * l * l) & 248) + "," + ((60 + 170 * l) & 248) + "," + ((84 + 150 * l) & 248) + ")");
+    }
+  }
+}
+
+function around(x, y, r, shade) {
+  for (let row = Math.floor((y - r) / ch); row <= Math.ceil((y + r) / ch); row++)
+    for (let col = Math.floor((x - r) / cw); col <= Math.ceil((x + r) / cw); col++)
+      shade((col + 0.5) * cw - x, (row + 0.5) * ch - y, col, row);
+}
+
+function drawKoi(k) {
+  const width = (v) => 14.5 * scale * k.size * Math.pow(Math.sin(Math.PI * Math.min(1, v * 0.86 + 0.13)), 0.75) + 1.5;
+  const part = (v) => Math.min(255, v) & 248;
+  const rgb = ([r, g, b], l) => "rgb(" + part(r * l) + "," + part(g * l) + "," + part(b * l) + ")";
+  const dir = (j) => {
+    const a = k.spine[Math.max(0, j - 1)], b = k.spine[Math.min(LINKS - 1, j + 1)];
+    return Math.atan2(a.y - b.y, a.x - b.x);
+  };
+  // Tail and side fins first: thin fans of strokes that open and close with the beat.
+  const end = k.spine[LINKS - 1], ta = dir(LINKS - 1) + Math.PI;
+  for (let f = -4; f <= 4; f++) {
+    const a = ta + f * 0.13 + 0.42 * Math.sin(k.phase - 2.4);
+    const reach = (28 + 5 * Math.abs(f)) * scale * k.size;
+    for (let d = 2; d < reach; d += cw * 0.8)
+      set(Math.floor((end.x + Math.cos(a) * d) / cw), Math.floor((end.y + Math.sin(a) * d) / ch), d < reach * 0.6 ? "=" : "-", rgb(k.pattern(0.95, 0), 0.75));
+  }
+  for (const side of [-1, 1]) {
+    const at = k.spine[4], a0 = dir(4) + side * (2.05 + 0.28 * Math.sin(k.phase * 0.8));
+    for (let f = -2; f <= 2; f++)
+      for (let d = 8 * scale; d < 27 * scale * k.size; d += cw * 0.8)
+        set(Math.floor((at.x + Math.cos(a0 + f * 0.16) * d) / cw), Math.floor((at.y + Math.sin(a0 + f * 0.16) * d) / ch), "~", rgb([255, 214, 184], 0.72));
+  }
+  for (let j = LINKS - 1; j >= 0; j--) {
+    const p = k.spine[j], v = j / (LINKS - 1), half = width(v), a = dir(j);
+    around(p.x, p.y, half, (dx, dy, col, row) => {
+      const across = (-Math.sin(a) * dx + Math.cos(a) * dy) / half;
+      const d = Math.hypot(dx, dy) / half;
+      if (d > 1) return;
+      const light = 0.5 + 0.5 * Math.sqrt(1 - Math.min(1, across * across)) - 0.12 * across;
+      set(col, row, BODY[Math.min(BODY.length - 1, Math.round(light * (BODY.length - 1)))], rgb(k.pattern(v, across), 0.45 + 0.6 * light));
+    });
+  }
+  const head = k.spine[1], ha = dir(1);
+  for (const side of [-1, 1])
+    set(Math.floor((head.x + Math.cos(ha + side * 1.1) * 9 * scale * k.size) / cw), Math.floor((head.y + Math.sin(ha + side * 1.1) * 9 * scale * k.size) / ch), "o", "#10141c");
+}
+
+function drawPads(t) {
+  for (const p of pads) {
+    const x0 = p.x + Math.sin(t * 0.3 + p.notch) * 3 * scale, y0 = p.y + Math.cos(t * 0.24 + p.notch) * 3 * scale;
+    around(x0, y0, p.r, (dx, dy, col, row) => {
+      const d = Math.hypot(dx, dy) / p.r, a = Math.atan2(dy, dx);
+      if (d > 1 || Math.abs(wrap(a - p.notch)) < 0.2 * d + 0.03) return;
+      const vein = Math.abs(Math.sin((a - p.notch) * 5.5)) < 0.13 * (0.3 + 1 / (d + 0.3));
+      const l = 0.55 + 0.3 * (1 - d) + 0.12 * Math.cos(a + 2.2) + (d > 0.92 ? 0.24 : 0);
+      set(col, row, vein ? "+" : d > 0.92 ? "o" : "%", vein ? "#a9d878" : "rgb(" + ((50 * l + 10) | 0) + "," + ((168 * l) | 0) + "," + ((76 * l) | 0) + ")");
+    });
+  }
+}
+
+let last = null;
+function frame(now) {
+  const dt = last === null ? 0.016 : Math.min(0.05, (now - last) / 1000);
+  last = now;
+  clock += dt;
+  swim(dt, now);
+  drawWater(clock);
+  for (const f of food) set(Math.floor(f.x / cw), Math.floor(f.y / ch), "o", "#ffdf9a");
+  for (const k of koi) drawKoi(k);
+  drawPads(clock);
+  ctx.fillStyle = "#04121a";
+  ctx.fillRect(0, 0, w, h);
+  let used = "";
+  for (let i = 0; i < glyph.length; i++) {
+    if (!glyph[i]) continue;
+    if (colour[i] !== used) ctx.fillStyle = used = colour[i];
+    ctx.fillText(glyph[i], (i % cols) * cw, Math.floor(i / cols) * ch);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

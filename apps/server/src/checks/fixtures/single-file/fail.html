@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>single-file fail</title>
+<script src="https://cdn.example/three.min.js"></script>
+<link rel="stylesheet" href="//fonts.example/css?family=Mono">
+<style>
+@import "https://cdn.example/reset.css";
+body { background: url(textures/paper.png); }
+</style>
+</head>
+<body>
+<img srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw= 1x, https://img.example/flower@2x.png 2x" alt="">
+<div style="background-image: url('https://img.example/bg.jpg')"></div>
+<iframe srcdoc="&lt;img src=&quot;https://img.example/inner.png&quot;&gt;"></iframe>
+<video poster="&#x68;ttps://img.example/poster.jpg"></video>
+</body></html>

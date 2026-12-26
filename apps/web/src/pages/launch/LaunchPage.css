@@ -1,0 +1,221 @@
+.launch {
+  max-width: 60rem;
+}
+
+.launch__intro {
+  max-width: 48rem;
+}
+
+.launch fieldset {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+}
+
+.launch legend {
+  padding: 0 0.25rem;
+  font-weight: bold;
+}
+
+.launch__setting {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.2fr) minmax(0, 1.6fr);
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding-left: 0.5rem;
+  border-left: 3px solid transparent;
+}
+
+.launch__setting[data-overridden] {
+  border-left-color: var(--line-strong);
+}
+
+.launch__setting > label {
+  font-weight: bold;
+}
+
+.launch__setting > select,
+.launch__setting > input[type='text'],
+.launch__setting > input[type='number'] {
+  font: inherit;
+  min-width: 0;
+}
+
+.launch__setting > input[type='checkbox'] {
+  justify-self: start;
+}
+
+.launch__setting .launch__problems {
+  grid-column: 1 / -1;
+}
+
+/* What the solid-backing option tells the model, and which picked prompts it does not reach: a sentence
+   under the row, like a problem. */
+.launch__setting .launch__solid-backing {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .launch__setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A setting with no third part (the batch note) lets its control run to the end of the row. In the middle column
+   alone the note's placeholder, "optional, shown on the run board", was cut off at every size. */
+@media (width > 40rem) {
+  .launch__setting > :nth-child(2):last-child {
+    grid-column: 2 / -1;
+  }
+}
+
+.launch__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  font-size: 0.9em;
+  color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+.launch__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.25rem 1rem;
+}
+
+/* The targets and their problem as one block, for the wide layout of the designed themes (themes/wide.css).
+   Here it adds no box: both stay items of the fieldset's grid. */
+.launch__target-side {
+  display: contents;
+}
+
+.launch__targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.launch__instance {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.5rem;
+  border: 1px solid var(--line-faint);
+}
+
+.launch__instance-name {
+  font-weight: bold;
+}
+
+/* An account marked "not used" in Settings → Accounts: the card stays, without its models, and says why. */
+.launch__instance[data-not-used] {
+  border-style: dashed;
+}
+
+.launch__not-used {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--color-warn);
+}
+
+/* A picked model with its reasoning effort under it, indented to the model name. */
+.launch__target {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.launch__effort {
+  justify-self: start;
+  max-width: 100%;
+  margin-left: 1.6rem;
+  font: inherit;
+  font-size: 0.9em;
+}
+
+.launch__hint {
+  font-weight: normal;
+  font-size: 0.9em;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.launch__panel {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.launch__resolved {
+  color: var(--color-ok-ink);
+}
+
+.launch__problem,
+.launch__problems {
+  color: var(--color-danger);
+}
+
+.launch__problems {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.launch__warning {
+  margin: 0;
+  color: var(--color-warn);
+}
+
+.launch__fake {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--color-warn);
+}
+
+.launch__estimate {
+  margin: 0;
+}
+
+.launch__accounts {
+  border-collapse: collapse;
+}
+
+.launch__accounts th,
+.launch__accounts td {
+  padding: 0.2rem 0.75rem 0.2rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The two counts; the limit and the wait note after them read as text. */
+.launch__accounts td:is(:nth-child(3), :nth-child(4)),
+.launch__accounts th:is(:nth-child(3), :nth-child(4)) {
+  text-align: right;
+}
+
+.launch__waits {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.launch__wait-row td {
+  padding-bottom: 0.5rem;
+  color: var(--color-warn);
+}
+
+.launch__limit {
+  margin: 0.1rem 0 0.3rem;
+}
+
+.launch__actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.launch__actions button {
+  font: inherit;
+  padding: 0.4rem 1rem;
+}

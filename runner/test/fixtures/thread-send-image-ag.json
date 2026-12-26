@@ -1,0 +1,23 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "send",
+    "--wait",
+    "--json",
+    "mcp:c9ab0c79-1a4e-4a53-8dda-522961d89584",
+    "-"
+  ],
+  "stdin": "There is a staged image file named stage.png in the folder runs/ag of this project. Open it and look at it. Reply with exactly one line in the form: left=<shape of the left figure>, right=<colour of the right figure>.",
+  "exitCode": 0,
+  "signal": null,
+  "wallMs": 10474,
+  "stdout": {
+    "threadId": "mcp:c9ab0c79-1a4e-4a53-8dda-522961d89584",
+    "runId": "run:thread:mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323:ordinal:2",
+    "status": "completed",
+    "reply": "left=square, right=orange",
+    "error": null
+  },
+  "stderr": null
+}

@@ -1,0 +1,72 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "show",
+    "--json",
+    "mcp:c9ab0c79-1a4e-4a53-8dda-522961d89584"
+  ],
+  "stdin": null,
+  "exitCode": 0,
+  "signal": null,
+  "wallMs": 780,
+  "stdout": {
+    "thread": {
+      "threadId": "mcp:c9ab0c79-1a4e-4a53-8dda-522961d89584",
+      "projectId": "7dce3f57-f8f6-48cf-8086-cf8b63eb25ac",
+      "title": "ArtSCII spike ag",
+      "link": "https://app.t3.codes/threads/<environment-id>/mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323",
+      "createdBy": "agent",
+      "creationSource": "mcp",
+      "status": "completed",
+      "latestRunId": "run:thread:mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323:ordinal:1",
+      "activeRunId": null,
+      "providerInstanceId": "antigravity",
+      "model": "gemini-4-neon",
+      "runtimeMode": "full-access",
+      "interactionMode": "default",
+      "linkedPullRequest": null,
+      "pullRequests": [],
+      "pullRequestCount": 0,
+      "openPullRequestCount": 0,
+      "titleRegeneration": null,
+      "lastTitleRegeneration": null,
+      "branch": null,
+      "worktreePath": null,
+      "parentThreadId": null,
+      "relationshipToParent": null,
+      "runCount": 1,
+      "itemCount": 8,
+      "pendingRequestCount": 0,
+      "archived": false,
+      "settled": false,
+      "settledAt": null,
+      "snoozed": false,
+      "snoozedUntil": null,
+      "pinned": false,
+      "blockedOnThreadWait": false,
+      "pendingBackgroundTasks": [],
+      "createdAt": "2026-11-26T12:11:10.112Z",
+      "updatedAt": "2026-11-26T12:12:06.260Z"
+    },
+    "messages": [
+      {
+        "role": "user",
+        "runId": "run:thread:mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323:ordinal:1",
+        "text": "Write a file named index.html in your current working directory. It must be one self-contained HTML page that shows the word hi. Do nothing else. Then reply with exactly one line: the absolute path of your current working directory, as reported by a shell command such as pwd."
+      },
+      {
+        "role": "assistant",
+        "runId": "run:thread:mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323:ordinal:1",
+        "text": "Waiting for the working directory command to finish."
+      },
+      {
+        "role": "assistant",
+        "runId": "run:thread:mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323:ordinal:1",
+        "text": "\n\n<HOME>\\AppData\\Local\\artscii-spike"
+      }
+    ],
+    "error": null
+  },
+  "stderr": null
+}

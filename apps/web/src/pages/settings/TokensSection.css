@@ -1,0 +1,60 @@
+/* The token table and the one-time secret. Cards, fields and hints come from the settings markup and its theme
+   rules; the designed themes skin this table with the results table (themes/panel.css, themes/wire.css). */
+.tokens__scroll {
+  max-width: 100%;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.tokens__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tokens__table th,
+.tokens__table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* Host ids and kinds never break at a hyphen; times keep their columns. */
+.tokens__nowrap,
+.tokens__time {
+  white-space: nowrap;
+}
+
+/* A revoked row stays readable (no opacity): the State column says it, the row is just struck through. */
+.tokens__table tr[data-revoked] td:first-child {
+  text-decoration: line-through;
+}
+
+.tokens__state button {
+  margin-left: 0.5rem;
+}
+
+.tokens > .settings__actions {
+  margin: 0.75rem 0 1rem;
+}
+
+.tokens__secret {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--color-ok);
+}
+
+.tokens__secret p {
+  margin: 0 0 0.5rem;
+}
+
+/* The secret is one long word; it may break anywhere, since it is copied, not read. */
+.tokens__value {
+  display: block;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

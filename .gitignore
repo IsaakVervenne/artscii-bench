@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# Environment and secrets: never in git. *.env covers token files such as a capture.env for the capture container.
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+
+# Runtime data: the SQLite database, model outputs, screenshots and GIFs.
+# The app writes these; they are results, not source. Anchored to the repo root with a leading
+# slash, so a source folder with the same name (apps/server/src/outputs/) stays tracked.
+/data/
+/outputs/
+/screenshots/
+.screenshots-cache/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+
+# Headless-browser and test artefacts
+playwright-report/
+test-results/
+.playwright/
+
+# Logs. The folder is anchored to the root like the runtime data above, so a source folder named
+# logs/ stays tracked; *.log still catches stray log files anywhere.
+/logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors and OS noise
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Claude Code: per-machine settings stay local
+.claude/settings.local.json

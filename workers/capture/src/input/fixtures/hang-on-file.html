@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>hangs on a file</title>
+<style>html,body{margin:0;height:100%;background:#05060a;overflow:hidden}canvas{display:block}
+input{position:fixed;top:8px;left:8px;opacity:0.6}</style></head>
+<body><canvas id="c"></canvas><input id="f" type="file" accept="image/*">
+<script>
+// A media piece that runs fine and follows the pointer, and never comes back once it gets a file: its change
+// handler opens dialogs in an endless loop. A dialog cannot hold the worker: the render origin's sandbox blocks
+// modals, and Playwright dismisses any that open, so the loop only keeps the main thread busy.
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener("resize", fit);
+addEventListener("beforeunload", (e) => { e.preventDefault(); e.returnValue = "stay"; return "stay"; });
+let px = 0.5;
+let py = 0.5;
+addEventListener("pointermove", (e) => { px = e.clientX / innerWidth; py = e.clientY / innerHeight; });
+document.getElementById("f").addEventListener("change", () => {
+  for (;;) {
+    try { confirm("keep the file?"); alert("still here"); } catch (e) {}
+  }
+});
+function frame(t) {
+  ctx.fillStyle = "#05060a";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = "16px monospace";
+  for (let y = 0; y < c.height; y += 18) {
+    for (let x = 0; x < c.width; x += 12) {
+      const d = Math.hypot(x / c.width - px, y / c.height - py);
+      ctx.fillStyle = `hsl(${(d * 400 + t * 0.06) % 360} 80% ${d < 0.15 ? 75 : 50}%)`;
+      ctx.fillText(d < 0.15 ? "@" : ".:-=+*"[Math.floor(t / 200 + x + y) % 6], x, y + 14);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

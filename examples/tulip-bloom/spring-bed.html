@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring bed</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0c14; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Five tulips on a character grid. Every cell asks what it sees (petal, leaf, stem, soil, air) and picks a glyph by
+// how much ink the light there asks for. The scene is a function of the loop time only, so 12 s joins up with 0 s.
+const LOOP = 12;
+const RAMP = " .,:;~+=ox*%#&@";
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let cw, ch, cols, rows, unit, glyph, red, green, blue;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = innerWidth, h = innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const font = Math.max(8, Math.min(w / 1.5, h) / 64);
+  ch = font * 1.02;
+  cw = font * 0.61;
+  cols = Math.ceil(w / cw);
+  rows = Math.ceil(h / ch);
+  // One scene unit is the smaller of the height and two thirds of the width, so portrait keeps all five flowers.
+  unit = Math.min(h, w / 1.12);
+  ctx.font = "600 " + font + "px ui-monospace, Menlo, Consolas, monospace";
+  ctx.textBaseline = "top";
+  glyph = new Array(cols * rows);
+  red = new Float32Array(cols * rows);
+  green = new Float32Array(cols * rows);
+  blue = new Float32Array(cols * rows);
+}
+addEventListener("resize", resize);
+resize();
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const backOut = (v) => { v = clamp(v); const q = v - 1; return 1 + 2.2 * q * q * q + 1.2 * q * q; };
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function noise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), u = smooth(x - xi), v = smooth(y - yi);
+  const top = hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u;
+  const low = hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u;
+  return top * (1 - v) + low * v;
+}
+
+const SOIL = 0.13;
+const FLOWERS = [
+  { x: -0.4, h: 0.45, size: 0.2, at: 0.5, tip: [255, 214, 92], base: [232, 120, 24], lean: -0.05 },
+  { x: -0.205, h: 0.56, size: 0.22, at: 0.15, tip: [255, 116, 128], base: [188, 18, 58], lean: -0.02 },
+  { x: 0.0, h: 0.5, size: 0.225, at: 0.9, tip: [255, 236, 244], base: [226, 92, 160], lean: 0.01 },
+  { x: 0.205, h: 0.6, size: 0.215, at: 0.35, tip: [206, 160, 255], base: [104, 44, 190], lean: 0.02 },
+  { x: 0.4, h: 0.47, size: 0.2, at: 0.7, tip: [255, 168, 96], base: [214, 44, 28], lean: 0.05 },
+];
+// Back petals first, the front one last. `turn` is where a petal leans when open, `wide` its half width.
+const PETALS = [
+  { turn: -0.2, wide: 0.2, len: 1.12, dark: 0.5 },
+  { turn: 0.2, wide: 0.2, len: 1.12, dark: 0.54 },
+  { turn: 0.0, wide: 0.22, len: 1.2, dark: 0.62 },
+  { turn: -0.4, wide: 0.23, len: 1.1, dark: 0.92 },
+  { turn: 0.4, wide: 0.23, len: 1.1, dark: 0.84 },
+  { turn: 0.0, wide: 0.27, len: 0.98, dark: 1.0 },
+];
+
+function put(col, row, light, r, g, b, force) {
+  if (col < 0 || row < 0 || col >= cols || row >= rows) return;
+  const i = row * cols + col;
+  const jitter = (hash(col, row) - 0.5) * 0.09;
+  glyph[i] = force || RAMP[Math.round(clamp(light + jitter, 0.07, 1) * (RAMP.length - 1))];
+  const k = 0.32 + 0.78 * clamp(light);
+  red[i] = r * k;
+  green[i] = g * k;
+  blue[i] = b * k;
+}
+
+/** Runs `shade(x, y, col, row)` for every cell in a box given in scene units (y up from the bottom edge). */
+function box(x0, y0, x1, y1, shade) {
+  const left = Math.floor((x0 * unit + innerWidth / 2) / cw), right = Math.ceil((x1 * unit + innerWidth / 2) / cw);
+  const top = Math.floor((innerHeight - y1 * unit) / ch), low = Math.ceil((innerHeight - y0 * unit) / ch);
+  for (let row = Math.max(0, top); row <= Math.min(rows - 1, low); row++)
+    for (let col = Math.max(0, left); col <= Math.min(cols - 1, right); col++)
+      shade(((col + 0.5) * cw - innerWidth / 2) / unit, (innerHeight - (row + 0.5) * ch) / unit, col, row);
+}
+
+const soilTop = (x) => SOIL + 0.022 * (noise(x * 9 + 40, 3) - 0.5) + 0.012 * (noise(x * 31, 9) - 0.5);
+
+function drawStem(f, grown, headX, headY, bend) {
+  const y0 = SOIL - 0.03;
+  box(Math.min(f.x, headX) - 0.05, y0, Math.max(f.x, headX) + 0.05, headY, (x, y, col, row) => {
+    const v = (y - y0) / (headY - y0);
+    const cx = f.x + (headX - f.x) * v * v + bend * Math.sin(v * Math.PI) * 0.4;
+    const d = (x - cx) / (0.0105 + 0.003 * (1 - v));
+    if (Math.abs(d) > 1) return;
+    put(col, row, 0.42 + 0.4 * Math.sqrt(1 - d * d) - 0.3 * d, 92, 190, 84);
+  });
+}
+
+function drawLeaf(f, side, grown, wind) {
+  if (grown <= 0.02) return;
+  const len = (0.27 + 0.05 * hash(f.x * 10, side)) * grown;
+  const out = side * (0.1 + 0.05 * hash(f.x * 20, side + 3)) * (0.35 + 0.65 * grown);
+  const y0 = SOIL - 0.015;
+  box(f.x + Math.min(0, out) - 0.05, y0, f.x + Math.max(0, out) + 0.05, y0 + len, (x, y, col, row) => {
+    const v = (y - y0) / len;
+    const cx = f.x + out * Math.pow(v, 1.6) + wind * v * v * 0.5;
+    const half = 0.03 * Math.pow(Math.sin(Math.PI * clamp(v * 0.93 + 0.07)), 0.8) * (0.5 + 0.5 * grown);
+    const d = (x - cx) / half;
+    if (Math.abs(d) > 1) return;
+    const fold = d * side < 0 ? 0.62 : 0.4;
+    const vein = Math.abs(d) < 0.16 ? 0.22 : 0;
+    put(col, row, fold + vein + 0.18 * v, 58 + 40 * v, 168 + 30 * v, 78);
+  });
+}
+
+function drawHead(f, x0, y0, size, open, tilt, t) {
+  const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+  for (const [n, p] of PETALS.entries()) {
+    const a = p.turn * (0.16 + 0.84 * open);
+    const cosA = Math.cos(a), sinA = Math.sin(a);
+    const len = p.len * size * (0.82 + 0.18 * open);
+    const wide = p.wide * size * (0.9 + 0.22 * open);
+    const reach = size * 1.3;
+    box(x0 - reach, y0 - size * 0.1, x0 + reach, y0 + reach, (px, py, col, row) => {
+      const dx = px - x0, dy = py - y0;
+      const hx = dx * cosT - dy * sinT, hy = dx * sinT + dy * cosT;
+      const along = (hx * sinA + hy * cosA) / len;
+      if (along < -0.04 || along > 1) return;
+      // Petals cup inwards at the base and curl out at the tip when the flower is open.
+      const curl = Math.sin(a) * size * (0.3 * Math.sin(Math.PI * clamp(along * 0.9)) + 0.2 * open * along * along * along);
+      const across = hx * cosA - hy * sinA - curl;
+      const v = clamp(along);
+      const half = wide * (v < 0.42 ? Math.sqrt(1 - Math.pow((0.42 - v) / 0.5, 2)) : Math.pow(Math.cos(((v - 0.42) / 0.58) * Math.PI * 0.5), 0.8));
+      const s = across / half;
+      if (Math.abs(s) > 1) return;
+      const round = Math.sqrt(1 - s * s);
+      const vein = 0.07 * Math.cos(s * 13 + along * 2) * (1 - along * 0.4);
+      // The edge is dark, so a petal stands off from the one behind it.
+      const edge = Math.abs(s) > 0.8 ? 0.3 : 0;
+      const light = p.dark * (0.24 + 0.46 * round - 0.2 * s + 0.26 * along + vein) - edge;
+      const mix = smooth(along * 1.05 + 0.1 * Math.cos(s * 9));
+      put(col, row, light,
+        f.base[0] + (f.tip[0] - f.base[0]) * mix,
+        f.base[1] + (f.tip[1] - f.base[1]) * mix,
+        f.base[2] + (f.tip[2] - f.base[2]) * mix);
+    });
+    // Stamens show between the back and the front petals once the cup is open.
+    if (n === 2 && open > 0.55) {
+      for (let k = -2; k <= 2; k++) {
+        const sx = x0 + size * (k * 0.075 + Math.sin(tilt) * 0.8), sy = y0 + size * (0.99 + 0.03 * (k % 2)) * open;
+        const col = Math.round((sx * unit + innerWidth / 2) / cw), row = Math.round((innerHeight - sy * unit) / ch);
+        put(col, row, 0.95, 255, 226, 120, "o");
+        put(col, row + 1, 0.7, 210, 190, 90, "|");
+      }
+    }
+  }
+}
+
+function drawSky(t) {
+  for (let row = 0; row < rows; row++) {
+    const v = row / rows;
+    for (let col = 0; col < cols; col++) {
+      const n = hash(col * 1.7, row * 2.3);
+      if (n < 0.986) continue;
+      const blink = 0.5 + 0.5 * Math.sin((2 * Math.PI * t * (1 + Math.floor(n * 5000) % 3)) / LOOP + n * 900);
+      if (v < 0.72) put(col, row, 0.1 + 0.16 * blink, 120, 140, 210, blink > 0.7 ? "+" : ".");
+    }
+  }
+}
+
+function drawSoil() {
+  box(-innerWidth / unit, 0, innerWidth / unit, SOIL + 0.03, (x, y, col, row) => {
+    const top = soilTop(x);
+    if (y > top) return;
+    const depth = (top - y) / SOIL;
+    const clod = noise(col * 0.23, row * 0.42) * 0.65 + noise(col * 0.7, row * 0.9) * 0.35;
+    const light = 0.62 * clod * (1 - 0.45 * depth) + (depth < 0.12 ? 0.24 : 0.1);
+    const moss = hash(col, row * 3) > 0.965 && depth < 0.3;
+    if (moss) put(col, row, 0.6, 96, 150, 70);
+    else put(col, row, light, 168 - 50 * depth, 112 - 38 * depth, 74 - 26 * depth);
+  });
+}
+
+function drawPollen(t) {
+  // Motes that leave the open flowers. Each lives inside one loop, so nothing is left over at the seam.
+  for (let i = 0; i < 46; i++) {
+    const f = FLOWERS[i % 5];
+    const born = 5.2 + 2.6 * hash(i, 1), life = 2.2 + 1.2 * hash(i, 2);
+    const a = (t - born) / life;
+    if (a <= 0 || a >= 1) continue;
+    const x = f.x + (hash(i, 3) - 0.5) * 0.16 + 0.09 * a + 0.02 * Math.sin(a * 9 + i);
+    const y = SOIL + f.h + f.size * 0.7 + 0.24 * smooth(a);
+    const col = Math.round((x * unit + innerWidth / 2) / cw), row = Math.round((innerHeight - y * unit) / ch);
+    put(col, row, Math.sin(Math.PI * a), 255, 226, 150, a < 0.4 ? "*" : a < 0.75 ? "+" : ".");
+  }
+}
+
+function draw(t) {
+  glyph.fill("");
+  drawSky(t);
+  const states = FLOWERS.map((f) => {
+    const rise = smooth(span(t, 0.25 + f.at, 3.1 + f.at)) * (1 - smooth(span(t, 10.0 + f.at * 0.6, 11.35 + f.at * 0.6)));
+    const open = backOut(span(t, 3.1 + f.at * 1.5, 5.1 + f.at * 1.5)) * (1 - smooth(span(t, 8.9 + f.at * 0.6, 10.2 + f.at * 0.6)));
+    const wind = 0.024 * Math.sin((2 * Math.PI * t * 3) / LOOP + f.x * 5) + 0.01 * Math.sin((2 * Math.PI * t * 5) / LOOP + f.x * 9);
+    return { f, rise, open, wind: wind * (0.35 + 0.65 * clamp(open)) };
+  });
+  for (const { f, rise, wind } of states) {
+    const leaf = smooth(span(rise, 0.25, 1));
+    drawLeaf(f, f.x > 0.1 ? 1 : -1, leaf, wind);
+  }
+  for (const { f, rise, open, wind } of states) {
+    if (rise <= 0.01) continue;
+    const headX = f.x + f.lean * rise + wind * rise, headY = SOIL - 0.05 + (f.h + 0.05) * rise;
+    drawStem(f, rise, headX, headY, wind);
+    drawLeaf(f, f.x > 0.1 ? -1 : 1, smooth(span(rise, 0.4, 1)) * 0.86, wind);
+    const size = f.size * (0.34 + 0.66 * smooth(span(rise, 0.45, 1)) * (0.62 + 0.38 * clamp(open)));
+    drawHead(f, headX, headY - size * 0.05, size, Math.max(0, open), (f.lean + wind * 2.4) * rise, t);
+  }
+  drawSoil();
+  drawPollen(t);
+
+  ctx.fillStyle = "#0a0c14";
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+  let last = "";
+  for (let i = 0; i < glyph.length; i++) {
+    const g = glyph[i];
+    if (!g || g === " ") continue;
+    const colour = "rgb(" + (Math.min(255, red[i]) & 248) + "," + (Math.min(255, green[i]) & 248) + "," + (Math.min(255, blue[i]) & 248) + ")";
+    if (colour !== last) ctx.fillStyle = last = colour;
+    ctx.fillText(g, (i % cols) * cw, Math.floor(i / cols) * ch);
+  }
+}
+
+let start = null;
+function frame(now) {
+  if (start === null) start = now;
+  draw(((now - start) / 1000) % LOOP);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

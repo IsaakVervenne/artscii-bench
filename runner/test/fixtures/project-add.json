@@ -1,0 +1,16 @@
+{
+  "command": [
+    "t3",
+    "project",
+    "add",
+    "--title",
+    "ArtSCII spike",
+    "<HOME>\\AppData\\Local\\artscii-spike"
+  ],
+  "stdin": null,
+  "exitCode": 0,
+  "signal": null,
+  "wallMs": 866,
+  "stdout": "Added project 7dce3f57-f8f6-48cf-8086-cf8b63eb25ac (ArtSCII spike) at <HOME>\\AppData\\Local\\artscii-spike.\n",
+  "stderr": null
+}

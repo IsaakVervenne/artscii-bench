@@ -1,0 +1,37 @@
+# ArtSCII runner as a systemd user service on a Linux T3 host (deploy/runner/README.md).
+# It runs as the T3 user, so it reaches that user's `t3` CLI, T3 data dir and runner root.
+#
+# Install (as the T3 user, not root):
+#   install -D -m 644 deploy/runner/artscii-runner.service ~/.config/systemd/user/artscii-runner.service
+#   # edit the three paths marked CHANGE below
+#   systemctl --user daemon-reload && systemctl --user enable --now artscii-runner
+#   loginctl enable-linger "$USER"      # once, so it keeps running after logout and starts at boot
+# Logs: journalctl --user -u artscii-runner -f
+
+[Unit]
+Description=ArtSCII runner: claims this T3 host's benchmark runs from the ArtSCII server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# CHANGE: the runner/ folder of this host's ArtSCII checkout.
+WorkingDirectory=%h/artscii-bench/runner
+# CHANGE: Node 24 first, then where the `t3` CLI and its own Node live. A user service does not read the login
+# shell's profile, so nvm or ~/.local/bin are not on PATH unless listed here.
+Environment=PATH=%h/.local/node24/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# CHANGE: the Node 24 binary. Node reads the env file itself (--env-file), the same way on Windows.
+ExecStart=%h/.local/node24/bin/node --env-file=%h/.config/artscii-runner/runner.env src/main.ts
+# SIGTERM: the runner exits 0; a job it held goes back to the queue when its lease runs out.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=10
+# Exit 2: the server refused the token, or the token is for another host. A restart cannot fix either; fix the
+# env file or the token, then `systemctl --user restart artscii-runner`.
+RestartPreventExitStatus=2
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>no-navigation pass</title></head>
+<body><canvas id="c"></canvas>
+<script>
+// Reading the location, comparing it and changing only the fragment stay in the document.
+const here = location.href;
+if (location.hash == '#debug') console.log(here);
+location.hash = 'frame-1';
+const relocation = 3;
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "start",
+    "--provider",
+    "claudeAgent_claude_2",
+    "--model",
+    "claude-haiku-5-5",
+    "--option",
+    "effort=low",
+    "--title",
+    "ArtSCII spike claude",
+    "--json",
+    "runs\\claude",
+    "-"
+  ],
+  "stdin": "Write a file named index.html in your current working directory. It must be one self-contained HTML page that shows the word hi. Do nothing else. Then reply with exactly one line: the absolute path of your current working directory, as reported by a shell command such as pwd.",
+  "exitCode": 0,
+  "signal": null,
+  "wallMs": 630,
+  "stdout": {
+    "threadId": "mcp:4f3e19c4-8834-452c-80b9-74d9a994e404",
+    "projectId": "7dce3f57-f8f6-48cf-8086-cf8b63eb25ac",
+    "runId": "run:thread:mcp%3A2cb5d1a6-0270-444a-bdbc-e40746201ae1:ordinal:1"
+  },
+  "stderr": null
+}

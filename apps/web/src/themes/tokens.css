@@ -1,0 +1,79 @@
+/* Design tokens of the default "plain" theme. Component styles read colours, fonts and the chart palette only
+   from these properties; a theme (see ./panel.css and ../theme.ts) sets its own values under
+   :root[data-theme='<id>'] and may add its own skin rules on top. The values here reproduce the look the app
+   had before themes existed, so plain follows the system light or dark scheme as before. */
+
+:root {
+  color-scheme: light dark;
+
+  --font-body: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --font-mono: var(--font-body);
+  --font-display: var(--font-body);
+
+  /* Status colours, measured against the browser's white page (./contrast.test.ts): text in
+     danger, warn, ok-ink and info at 4.5:1 or more, --color-ok only marks a border, so 3:1. The dark scheme below
+     sets the lighter steps of the same hues. */
+  --color-danger: #c0392b;
+  --color-warn: #955f0b;
+  --color-ok: #229954;
+  /* Text-weight variants: state words and live status on the launch dialog and the run board. */
+  --color-ok-ink: #237a4b;
+  --color-info: #2563eb;
+
+  /* Lines are mixed from the text colour, so they work on light and dark without a second set. */
+  --line-strong: color-mix(in srgb, currentColor 45%, transparent);
+  --line: color-mix(in srgb, currentColor 25%, transparent);
+  --line-soft: color-mix(in srgb, currentColor 20%, transparent);
+  --line-faint: color-mix(in srgb, currentColor 15%, transparent);
+  --line-hair: color-mix(in srgb, currentColor 12%, transparent);
+
+  /* Behind an output while it loads, and the text shown there. Not the iframe itself. */
+  --screen-bg: #000;
+  --screen-ink: #ddd;
+  /* Around an output in fullscreen, in every theme: the piece alone on black, like a video player. */
+  --fullscreen-bg: #000;
+  /* The plate under the Exit and Reload buttons in fullscreen: the page's own surface, which its buttons are
+     made for. */
+  --fullscreen-controls-bg: Canvas;
+
+  /* Chart tokens: the dataviz reference palette, light and dark steps of the same eight hues in a fixed
+     order. The order is what keeps neighbouring bars apart for colour-blind readers; do not reorder or cycle
+     it. */
+  --results-ink-2: #666666;
+  --results-grid: #e7e7e7;
+  --results-baseline: #c2c2c2;
+  --results-series-1: #257de0;
+  --results-series-2: #f47230;
+  --results-series-3: #00b894;
+  --results-series-4: #f2a600;
+  --results-series-5: #ee7fac;
+  --results-series-6: #008a17;
+  --results-series-7: #6a4ce2;
+  --results-series-8: #ec4647;
+  --results-series-other: #8c8c8c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* On the browser's dark page (#121212 in Chromium, #1c1b22 in Firefox). Warn, ok and info keep the values
+       plain had before the contrast fix, which already passed there. */
+    --color-danger: #e0584a;
+    --color-warn: #b9770e;
+    --color-ok: #27ae60;
+    --color-ok-ink: #3aa86b;
+    --color-info: #3b82f6;
+
+    --results-ink-2: #9c9c9c;
+    --results-grid: #303030;
+    --results-baseline: #474747;
+    --results-series-1: #338ced;
+    --results-series-2: #e76624;
+    --results-series-3: #00a888;
+    --results-series-4: #d28e05;
+    --results-series-5: #e24d8b;
+    --results-series-6: #0aac23;
+    --results-series-7: #9887ef;
+    --results-series-8: #eb6263;
+    --results-series-other: #6e6e6e;
+  }
+}

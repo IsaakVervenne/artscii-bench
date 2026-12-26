@@ -1,0 +1,62 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "show",
+    "--json",
+    "mcp:launch:8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e"
+  ],
+  "stdin": null,
+  "exitCode": 0,
+  "signal": null,
+  "wallMs": 849,
+  "stdout": {
+    "thread": {
+      "threadId": "mcp:launch:8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e",
+      "projectId": "7dce3f57-f8f6-48cf-8086-cf8b63eb25ac",
+      "title": "ArtSCII spike approval",
+      "link": "https://app.t3.codes/threads/<environment-id>/mcp%3Alaunch%3A8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e",
+      "createdBy": "agent",
+      "creationSource": "mcp",
+      "status": "interrupted",
+      "latestRunId": "run:thread:mcp%3Alaunch%3A8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e:ordinal:1",
+      "activeRunId": null,
+      "providerInstanceId": "claudeAgent_claude_2",
+      "model": "claude-haiku-5-5",
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "linkedPullRequest": null,
+      "pullRequests": [],
+      "pullRequestCount": 0,
+      "openPullRequestCount": 0,
+      "titleRegeneration": null,
+      "lastTitleRegeneration": null,
+      "branch": null,
+      "worktreePath": null,
+      "parentThreadId": null,
+      "relationshipToParent": null,
+      "runCount": 1,
+      "itemCount": 6,
+      "pendingRequestCount": 0,
+      "archived": false,
+      "settled": false,
+      "settledAt": null,
+      "snoozed": false,
+      "snoozedUntil": null,
+      "pinned": false,
+      "blockedOnThreadWait": false,
+      "pendingBackgroundTasks": [],
+      "createdAt": "2026-11-26T12:12:56.769Z",
+      "updatedAt": "2026-11-26T12:13:31.804Z"
+    },
+    "messages": [
+      {
+        "role": "user",
+        "runId": "run:thread:mcp%3Alaunch%3A8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e:ordinal:1",
+        "text": "Run this shell command in your working folder: echo approval-test > approval.txt . Then reply with the word done."
+      }
+    ],
+    "error": null
+  },
+  "stderr": null
+}

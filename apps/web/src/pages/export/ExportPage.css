@@ -1,0 +1,126 @@
+/* The export page. Plain's look: fieldsets and tables like the manual run page and the run board. Colours
+   come from the tokens only; the designed themes add their skin in panel.css, wire.css and wide.css. */
+
+.export h2 {
+  margin: 0 0 0.5rem;
+}
+
+.export__intro {
+  max-width: 60rem;
+}
+
+.export__layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  margin: 0 0 1.5rem;
+}
+
+.export__form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+}
+
+.export__form legend {
+  padding: 0 0.25rem;
+  font-weight: bold;
+}
+
+.export__kinds {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.export__check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.export__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.export__field input {
+  width: 5rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.export__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.export__hint {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-size: 0.9em;
+}
+
+.export__problem {
+  margin: 0.25rem 0 0;
+  color: var(--color-danger);
+}
+
+.export__jobs h3,
+.export__clips h3 {
+  margin: 0 0 0.5rem;
+}
+
+.export__jobs table,
+.export__clips table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.export__jobs :is(th, td),
+.export__clips :is(th, td) {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line-hair);
+}
+
+.export__num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.export__preview {
+  display: block;
+  max-width: 10rem;
+  max-height: 7rem;
+  background: var(--screen-bg);
+}
+
+.export__no-preview {
+  width: 10rem;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line-hair);
+  background: none;
+}
+
+.export__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.export__saved {
+  color: var(--color-ok-ink);
+}
+
+.export__empty {
+  margin: 0;
+}

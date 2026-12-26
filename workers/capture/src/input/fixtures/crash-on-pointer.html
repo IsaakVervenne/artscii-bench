@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>crashes on pointer input</title>
+<style>html,body{margin:0;height:100%;background:#05060a;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// A piece that runs fine by itself and whose renderer crashes on the first pointer move that moves. A page
+// cannot crash its renderer on purpose without allocating until it dies, which would cost the test host its memory,
+// so it asks the test harness to: the harness crashes the renderer through the DevTools protocol (Page.crash) when it
+// sees this console line. To the worker it is the same crash Chromium reports for an out-of-memory renderer.
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener("resize", fit);
+// Chromium sends every page a trusted pointermove at (0, 0) without movement right after load, with no pointer
+// anywhere; only a move that moves is input.
+let asked = false;
+addEventListener("pointermove", (e) => {
+  if ((e.movementX || e.movementY) && !asked) { asked = true; console.log("artscii-test:crash-me"); }
+});
+const GLYPHS = "@#%*+=-:.";
+function frame(t) {
+  ctx.fillStyle = "#05060a";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = "16px monospace";
+  for (let y = 0; y < c.height; y += 18) {
+    for (let x = 0; x < c.width; x += 12) {
+      const v = Math.sin(x * 0.02 + t * 0.003) + Math.cos(y * 0.03 - t * 0.002);
+      ctx.fillStyle = `hsl(${(x * 0.3 + y * 0.2 + t * 0.05) % 360} 80% 60%)`;
+      ctx.fillText(GLYPHS[Math.floor((v + 2) * 2.2) % GLYPHS.length], x, y + 14);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

@@ -1,0 +1,132 @@
+.scoring__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.scoring__bar h2 {
+  margin: 0;
+}
+
+.scoring__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.scoring__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .scoring__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.scoring__meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.scoring__meta dt {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.scoring__meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.scoring__brief {
+  white-space: pre-wrap;
+}
+
+.scoring__form fieldset {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+}
+
+.scoring__form legend {
+  padding: 0 0.25rem;
+  font-weight: bold;
+}
+
+.scoring__na {
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+/* Dimmed once: inside a criterion that does not apply, the weight and anchors keep the fieldset's colour
+   instead of dimming it again (0.7 × 0.55 left the weight at 2.7:1). */
+.scoring__na :is(.scoring__weight, .scoring__anchors) {
+  color: inherit;
+}
+
+.scoring__weight {
+  font-weight: normal;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.scoring__points {
+  display: flex;
+  gap: 1rem;
+}
+
+.scoring__points label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  cursor: pointer;
+}
+
+.scoring__anchors {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+  color: color-mix(in srgb, currentColor 80%, transparent);
+}
+
+.scoring__hint {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.scoring__comment {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.scoring__comment textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+.scoring__overall {
+  font-weight: bold;
+}
+
+.scoring__actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.scoring__problem {
+  color: var(--color-danger);
+}
+
+.scoring__done {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--color-ok);
+}

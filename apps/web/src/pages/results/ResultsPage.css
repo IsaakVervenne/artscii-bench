@@ -1,0 +1,139 @@
+.results__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.results__problem {
+  color: var(--color-danger);
+}
+
+.results__summary {
+  font-size: 0.9em;
+}
+
+.results__chart {
+  margin: 1.5rem 0;
+}
+
+.results__chart figcaption {
+  font-size: 0.9em;
+  color: var(--results-ink-2);
+}
+
+.results__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+  color: var(--results-ink-2);
+}
+
+.results__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.results__swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+/* Many prompts make the chart wider than the page; it scrolls instead of shrinking its labels. */
+.results__chart-scroll {
+  overflow-x: auto;
+}
+
+.results-chart {
+  display: block;
+  font-family: inherit;
+}
+
+.results-chart__grid {
+  stroke: var(--results-grid);
+  stroke-width: 1;
+}
+
+.results-chart__axis text {
+  fill: var(--results-ink-2);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.results-chart__axis line {
+  stroke: var(--results-baseline);
+}
+
+.results-chart__hit {
+  fill: transparent;
+}
+
+.results-chart__bar:hover .results-chart__mark,
+.results-chart__bar:focus-visible .results-chart__mark {
+  opacity: 0.8;
+}
+
+.results-chart__bar:focus-visible {
+  outline: none;
+}
+
+.results-chart__bar:focus-visible .results-chart__hit,
+.results-chart__bar--selected .results-chart__hit {
+  fill: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.results-chart__bar--selected .results-chart__mark {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.results__outputs {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+}
+
+.results__outputs h3 {
+  margin: 0 0 0.5rem;
+}
+
+.results__outputs ol {
+  margin: 0;
+  padding-left: 1.5rem;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.results__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.results__table caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--results-ink-2);
+}
+
+.results__table th,
+.results__table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  text-align: left;
+  vertical-align: top;
+}
+
+.results__tier {
+  color: var(--results-ink-2);
+  font-weight: normal;
+}

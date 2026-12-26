@@ -1,0 +1,20 @@
+{
+  "name": "@artscii/capture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "node --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsc -p .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@artscii/shared": "0.0.0",
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "playwright-core": "1.64.0"
+  }
+}

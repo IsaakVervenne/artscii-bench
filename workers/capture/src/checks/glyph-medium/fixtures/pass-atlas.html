@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>glyph-medium pass: glyphs drawn from an atlas canvas</title>
+<style>html,body{margin:0;height:100%;background:#05050a;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener('resize', fit);
+// The glyphs are drawn once into an atlas, then copied cell by cell: still text.
+const CHARS = '@#%*+=-:.';
+const atlas = document.createElement('canvas');
+atlas.width = 12 * CHARS.length;
+atlas.height = 18;
+const a = atlas.getContext('2d');
+a.font = '16px monospace';
+a.fillStyle = '#9fe8ff';
+for (let i = 0; i < CHARS.length; i++) a.fillText(CHARS[i], i * 12, 14);
+function draw(t) {
+  ctx.fillStyle = '#05050a';
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < c.height; y += 18) {
+    for (let x = 0; x < c.width; x += 12) {
+      const i = Math.floor((Math.sin(x * 0.02 + y * 0.03 + t * 0.003) + 1) * 4.4);
+      ctx.drawImage(atlas, i * 12, 0, 12, 18, x, y, 12, 18);
+    }
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>

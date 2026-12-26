@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>media-input pass-video</title>
+<style>html,body{margin:0;height:100%;background:#06060c;overflow:hidden}canvas{display:block}
+input{position:fixed;top:8px;left:8px;opacity:0.6}</style></head>
+<body>
+<canvas id="c"></canvas><input id="f" type="file">
+<script>
+// A video to glyphs, without an accept attribute: an image it is given fails to play and the demo stays, so the
+// worker has to follow up with the video sample.
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener("resize", fit);
+function demo(t) {
+  ctx.fillStyle = "#06060c";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = "14px monospace";
+  const cx = c.width / 2;
+  const cy = c.height / 2;
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2 + t * 0.001;
+    const r = Math.min(c.width, c.height) * 0.3;
+    ctx.fillStyle = `hsl(${(i * 7 + t * 0.05) % 360} 80% 60%)`;
+    ctx.fillText("#", cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  }
+}
+const RAMP = " .:-=+*#%@";
+const CW = 8;
+const CH = 12;
+const small = document.createElement("canvas");
+const sctx = small.getContext("2d", { willReadFrequently: true });
+function toGlyphs(source) {
+  const cols = Math.floor(c.width / CW);
+  const rows = Math.floor(c.height / CH);
+  small.width = cols;
+  small.height = rows;
+  sctx.drawImage(source, 0, 0, cols, rows);
+  const px = sctx.getImageData(0, 0, cols, rows).data;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = "12px monospace";
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = (y * cols + x) * 4;
+      const l = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
+      ctx.fillStyle = `rgb(${px[i]},${px[i + 1]},${px[i + 2]})`;
+      ctx.fillText(RAMP[Math.min(RAMP.length - 1, Math.floor(l * RAMP.length))], x * CW, y * CH + 10);
+    }
+  }
+}
+const video = document.createElement("video");
+video.muted = true;
+video.loop = true;
+video.playsInline = true;
+let playing = false;
+video.addEventListener("playing", () => { playing = true; });
+video.addEventListener("error", () => { playing = false; });
+document.getElementById("f").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  playing = false;
+  video.src = URL.createObjectURL(file);
+  video.play().catch(() => {});
+});
+function frame(t) {
+  if (playing && video.readyState >= 2) toGlyphs(video);
+  else demo(t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

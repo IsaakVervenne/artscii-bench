@@ -1,0 +1,54 @@
+/* Limit states. Colours come only from the status tokens, which every theme sets and contrast.test.ts
+   checks; no opacity, so the words keep their contrast. */
+
+.limit-badge {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  /* A notch smaller than the text around it, but never below the 12 px floor of the UI guide. */
+  font-size: max(0.9em, 12px);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.limit-badge[data-state='OK'] {
+  color: var(--color-ok-ink);
+}
+
+.limit-badge[data-state='NO-NEW'] {
+  color: var(--color-warn);
+}
+
+/* Same colour as NO-NEW, which it is treated as; the dotted border and the word tell them apart. */
+.limit-badge[data-state='STALE'] {
+  color: var(--color-warn);
+  border-style: dotted;
+}
+
+.limit-badge[data-state='SAVE'] {
+  color: var(--color-danger);
+  border-width: 2px;
+}
+
+/* No limit data: the text colour, with a dashed border. */
+.limit-badge[data-state='UNKNOWN'] {
+  border-style: dashed;
+}
+
+.limit-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.limit-summary__usage,
+.limit-summary__reset {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.limit-wait {
+  font-variant-numeric: tabular-nums;
+}

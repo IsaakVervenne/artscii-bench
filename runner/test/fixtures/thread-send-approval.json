@@ -1,0 +1,23 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "send",
+    "--wait",
+    "--json",
+    "mcp:launch:8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e",
+    "-"
+  ],
+  "stdin": "Run this shell command in your working folder: echo approval-test > approval.txt . Then reply with the word done.",
+  "exitCode": 2,
+  "signal": null,
+  "wallMs": 16577,
+  "stdout": {
+    "threadId": "mcp:launch:8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e",
+    "runId": "run:thread:mcp%3Alaunch%3A8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e:ordinal:1",
+    "status": "waiting",
+    "reply": null,
+    "error": null
+  },
+  "stderr": "Thread mcp:launch:8665af73d260334ada37345005f9813e19a27131ac4781686852a1e4049f448e is waiting for an answer. Open it in T3 Code to respond."
+}

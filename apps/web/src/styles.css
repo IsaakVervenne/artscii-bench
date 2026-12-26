@@ -1,0 +1,56 @@
+:root {
+  font-family: var(--font-body);
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+main {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.app-header h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  /* Keeps the nav and the theme switch together on the right, where the nav sat before the switch. */
+  margin-left: auto;
+}
+
+code {
+  font: inherit;
+}
+
+[data-server='down'] {
+  color: var(--color-danger);
+}
+
+/* The header tagline and the margin mosaic belong to the other themes; plain keeps its one-line header. */
+.app-header__tag,
+.theme-decor {
+  display: none;
+}
+
+.theme-picker {
+  font-size: 0.85em;
+}
+
+.theme-picker__label {
+  margin-right: 0.4rem;
+}

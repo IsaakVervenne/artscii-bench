@@ -1,0 +1,77 @@
+.output-frame {
+  margin: 1rem 0;
+}
+
+.output-frame__viewport {
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  background: var(--screen-bg);
+}
+
+/* The element that goes fullscreen. Themes dress the viewport (bezel, border); the stage inside it carries none
+   of that, so fullscreen shows the piece alone. */
+.output-frame__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.output-frame__stage:fullscreen {
+  background: var(--fullscreen-bg);
+}
+
+.output-frame__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.output-frame__status {
+  margin: 0;
+  padding: 1rem;
+  color: var(--screen-ink);
+}
+
+/* Reload and Fullscreen go under a caption that does not fit beside them, rather than squeezing it until a model
+   id breaks at a hyphen (side by side). */
+.output-frame figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 0.5rem;
+}
+
+.output-frame__actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+/* Exit and Reload over the piece in fullscreen, top right like a video player's, on a solid plate of the theme's
+   own surface so its buttons and focus ring keep their contrast over any piece. They fade out after
+   CONTROLS_HIDE_MS (OutputFrame.tsx) and stay while hovered or focused; opacity only ever rests at 0 or 1. */
+.output-frame__controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--fullscreen-controls-bg);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.output-frame__stage[data-controls='shown'] .output-frame__controls,
+.output-frame__controls:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .output-frame__controls {
+    transition: none;
+  }
+}

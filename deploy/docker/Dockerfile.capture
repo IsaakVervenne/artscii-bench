@@ -1,0 +1,79 @@
+# syntax=docker/dockerfile:1
+# The ArtSCII capture worker: Playwright's Chromium headless shell and ffmpeg, talking to the app over its API only
+# (ADR 0011, ADR 0020).
+#
+#   docker build -f deploy/docker/Dockerfile.capture -t artscii-capture .
+#
+# How the container must run (the compose file's settings for this service):
+#
+#   security_opt: ["seccomp=deploy/docker/chromium-seccomp.json"]  # Chromium's own sandbox, see below
+#   shm_size: 1gb                 # Chromium's shared memory; Docker's 64 MB default crashes renderers
+#   cpus: 1.5                     # leaves room for the app on a small host
+#   mem_limit: 2560m              # Chromium at 1080x1920 plus one ffmpeg (ADR 0017 caps it at 2 GiB RSS)
+#   pids_limit: 512
+#   read_only: true
+#   tmpfs: ["/tmp:size=256m"]     # Chromium's profile per context; small, so RAM-bounded
+#   volumes: ["capture-work:/work"]   # ARTSCII_CAPTURE_TMP_DIR: export frames (up to ~2 GB) on disk, not RAM
+#   networks: an internal network with only the app on it, no internet route
+#   environment: ARTSCII_CAPTURE_SERVER, ARTSCII_CAPTURE_RENDER_ORIGIN (the app container's 8787 and 8788, under a
+#                name like `artscii-app`: Chromium upgrades a bare `app` host to https, the .app TLD is HSTS-preloaded),
+#                ARTSCII_CAPTURE_TOKEN (a capture token), ARTSCII_CAPTURE_MEASURED_ON (a stable host name)
+#
+# Chromium's sandbox is on (ARTSCII_CAPTURE_CHROMIUM_SANDBOX=on). Docker's default seccomp profile blocks the
+# `clone` and `unshare` calls its namespace sandbox needs, so the container runs with chromium-seccomp.json:
+# Docker's default profile plus those two calls. Where even that fails (a host that forbids nested user
+# namespaces), set ARTSCII_CAPTURE_CHROMIUM_SANDBOX=off: Chromium then runs with --no-sandbox and the container is
+# the only boundary around the outputs. The worker says which at start.
+
+# node:24.23.0-bookworm-slim, multi-arch index digest. Bump tag and digest together.
+ARG NODE_IMAGE=node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+
+# --- runtime dependencies of the capture worker only -----------------------------------------------------------
+FROM ${NODE_IMAGE} AS deps
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY apps/web/package.json apps/web/
+COPY apps/server/package.json apps/server/
+COPY packages/shared/package.json packages/shared/
+COPY runner/package.json runner/
+COPY workers/capture/package.json workers/capture/
+# .npmrc keeps ignore-scripts=true. ffmpeg comes from @ffmpeg-installer/linux-x64, an ordinary file in its
+# package (ADR 0016), so it installs without a script.
+RUN npm ci --omit=dev --workspace @artscii/capture --no-audit --no-fund \
+ && npm cache clean --force
+
+# --- runtime ------------------------------------------------------------------------------------------------------
+FROM ${NODE_IMAGE}
+ENV NODE_ENV=production \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    ARTSCII_CAPTURE_TMP_DIR=/work \
+    ARTSCII_CAPTURE_CHROMIUM_SANDBOX=on \
+    # The root fs is read-only; anything Chromium or fontconfig caches goes to the /tmp tmpfs.
+    XDG_CACHE_HOME=/tmp/.cache \
+    XDG_CONFIG_HOME=/tmp/.config
+WORKDIR /app
+COPY --from=deps /app/node_modules node_modules
+# The headless shell at the version playwright-core 1.64.0 pins, with its Debian libraries and fonts. Playwright
+# adds its own ffmpeg for video recording, which the worker does not use (ADR 0016), so it goes.
+RUN node node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell \
+ && rm -rf /ms-playwright/ffmpeg-* /var/lib/apt/lists/* \
+ && mkdir -p /work && chown node:node /work
+COPY package.json ./
+COPY packages/shared/package.json packages/shared/
+COPY packages/shared/src packages/shared/src
+COPY workers/capture/package.json workers/capture/
+COPY workers/capture/src workers/capture/src
+# The input checks feed these sample files to pieces that ask for an image or a video.
+COPY assets/samples assets/samples
+# Fails the build when ffmpeg from the npm package does not run here.
+RUN node -e "const r=require('child_process').spawnSync(require('@ffmpeg-installer/ffmpeg').path,['-hide_banner','-version']);process.exit(r.status)"
+LABEL org.artscii.run.shm_size="1gb" \
+      org.artscii.run.cpus="1.5" \
+      org.artscii.run.mem_limit="2560m" \
+      org.artscii.run.security_opt="seccomp=deploy/docker/chromium-seccomp.json"
+USER node
+VOLUME ["/work"]
+# The claim loop writes /work/worker-health.json after each turn and job heartbeat (workers/capture/src/health.ts).
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD ["node", "workers/capture/src/healthcheck.ts"]
+CMD ["node", "workers/capture/src/index.ts"]

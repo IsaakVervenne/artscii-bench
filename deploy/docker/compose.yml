@@ -1,0 +1,68 @@
+# ArtSCII in two containers, on this machine only. README.md in this folder has the steps.
+name: artscii
+
+services:
+  # Never call this service `app`: Chromium takes a bare `app` host for the .app domain and switches to https.
+  artscii-app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.app
+    image: artscii-app
+    environment:
+      # Where the browser opens the app and the pieces. Two host names on purpose: the pieces get an origin of their own.
+      APP_ORIGINS: http://localhost:8787
+      RENDER_ORIGIN: http://127.0.0.1:8788
+    volumes:
+      - data:/data
+    ports:
+      # Loopback only: outside it the app needs https in front, with two host names.
+      - '127.0.0.1:8787:8787'
+      - '127.0.0.1:8788:8788'
+    networks: [edge, capture]
+    read_only: true
+    tmpfs: ['/tmp:size=64m']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 1g
+    pids_limit: 256
+
+  artscii-capture:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.capture
+    image: artscii-capture
+    depends_on:
+      artscii-app:
+        condition: service_healthy
+    environment:
+      ARTSCII_CAPTURE_SERVER: http://artscii-app:8787
+      ARTSCII_CAPTURE_RENDER_ORIGIN: http://artscii-app:8788
+      ARTSCII_CAPTURE_MEASURED_ON: docker
+    env_file:
+      - path: ./capture.env
+        required: false
+    volumes:
+      - work:/work
+    # Internal: the browser that opens the pieces can reach the app and nothing else.
+    networks: [capture]
+    read_only: true
+    tmpfs: ['/tmp:size=256m']
+    shm_size: 1gb
+    mem_limit: 2560m
+    pids_limit: 512
+    cap_drop: [ALL]
+    # Docker's seccomp profile allows chroot only with this capability, and Chromium's sandbox calls chroot. The worker
+    # runs without root, so it does not hold the capability itself.
+    cap_add: [SYS_CHROOT]
+    security_opt:
+      - seccomp=./chromium-seccomp.json
+      - no-new-privileges:true
+
+networks:
+  edge:
+  capture:
+    internal: true
+
+volumes:
+  data:
+  work:

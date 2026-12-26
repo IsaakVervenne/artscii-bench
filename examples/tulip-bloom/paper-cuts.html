@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper cuts</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f3ecdc; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// The same task, solved another way: flat shapes on paper, each filled with the letters of its own name.
+const LOOP = 12;
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let w, h, cw, ch, unit;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  w = innerWidth;
+  h = innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  unit = Math.min(h, w / 1.15);
+  const font = Math.max(9, unit / 46);
+  cw = font * 0.66;
+  ch = font * 1.05;
+  ctx.font = "700 " + font + "px ui-monospace, Menlo, Consolas, monospace";
+  ctx.textBaseline = "top";
+}
+addEventListener("resize", resize);
+resize();
+
+const ease = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+const FLOWERS = [
+  { x: -0.4, h: 0.44, word: "AMBER", colour: "#d98a1f", at: 0.8 },
+  { x: -0.2, h: 0.62, word: "ROSE", colour: "#c8324f", at: 0.2 },
+  { x: 0.0, h: 0.5, word: "INK", colour: "#28407f", at: 1.1 },
+  { x: 0.2, h: 0.66, word: "PLUM", colour: "#7a2f7d", at: 0.5 },
+  { x: 0.4, h: 0.46, word: "BRICK", colour: "#a83a22", at: 0.9 },
+];
+const GROUND = 0.12;
+
+function inTulip(x, y, open) {
+  // A cup with three points; the points spread when it opens.
+  if (y < 0 || y > 1) return false;
+  const side = 0.36 + 0.24 * open * y;
+  if (Math.abs(x) > side * Math.pow(Math.sin(Math.PI * Math.min(1, y * 0.62 + 0.12)), 0.6)) return false;
+  const teeth = Math.abs(((x / side) * 1.5 + 1.5) % 1 - 0.5) * 2;
+  return y < 0.98 - (0.12 + 0.3 * open) * (1 - teeth);
+}
+
+function draw(t) {
+  ctx.fillStyle = "#f3ecdc";
+  ctx.fillRect(0, 0, w, h);
+  const cols = Math.ceil(w / cw), rows = Math.ceil(h / ch);
+  const state = FLOWERS.map((f) => ({
+    f,
+    up: ease((t - f.at) / 2.6) * (1 - ease((t - 9.9 - f.at * 0.5) / 1.4)),
+    open: ease((t - 3 - f.at) / 1.8) * (1 - ease((t - 8.8 - f.at * 0.5) / 1.2)),
+    sway: 0.022 * Math.sin((2 * Math.PI * t * 2) / LOOP + f.x * 4),
+  }));
+  for (let row = 0; row < rows; row++) {
+    const y = (h - (row + 0.5) * ch) / unit;
+    for (let col = 0; col < cols; col++) {
+      const x = ((col + 0.5) * cw - w / 2) / unit;
+      let g = "", colour = "";
+      for (const { f, up, open, sway } of state) {
+        if (up < 0.02) continue;
+        const top = GROUND + f.h * up;
+        const size = 0.17 * (0.35 + 0.65 * up);
+        const bend = sway * Math.pow(Math.max(0, (y - GROUND) / f.h), 1.6);
+        const dx = x - f.x - bend;
+        if (inTulip(dx / size, (y - top) / size, open)) {
+          g = f.word[(col + row) % f.word.length];
+          colour = f.colour;
+        } else if (!g && y < top + 0.01 && Math.abs(dx) < 0.007) {
+          g = "|";
+          colour = "#3d6b3a";
+        } else if (!g && y > GROUND - 0.02) {
+          const v = (y - GROUND) / (0.26 * up);
+          const lean = 0.1 * v * v;
+          if (v < 1 && Math.abs(Math.abs(dx) - lean - 0.012) < 0.017 * Math.sin(Math.PI * Math.min(1, v + 0.08))) {
+            g = "LEAF"[(col + row * 3) % 4];
+            colour = "#4f8248";
+          }
+        }
+      }
+      const ground = GROUND + 0.012 * Math.sin(x * 11) + 0.006 * Math.sin(x * 37);
+      if (y < ground) {
+        g = "SOIL "[(col + row * 2) % 5];
+        colour = (col * 7 + row * 13) % 5 ? "#5b4636" : "#7d6450";
+      }
+      if (!g || g === " ") continue;
+      ctx.fillStyle = colour;
+      ctx.fillText(g, col * cw, row * ch);
+    }
+  }
+}
+let start = null;
+requestAnimationFrame(function frame(now) {
+  if (start === null) start = now;
+  draw(((now - start) / 1000) % LOOP);
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>

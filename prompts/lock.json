@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "preambles": {
+    "v1": {
+      "releasedAt": "2026-11-26T15:52:05.317Z",
+      "sha256": "9c8ff97ef379b13c88343e62e47b1fde12c0ba7bc2d06d25feaa9912a520a6c2"
+    },
+    "v2": {
+      "releasedAt": "2026-12-03T13:29:51.487Z",
+      "sha256": "71d24ce27ba8c566380af6792e2bf54ebd1a4c05b863a8bd2eee00c50903d722"
+    },
+    "v3": {
+      "releasedAt": "2026-12-04T15:38:17.831Z",
+      "sha256": "9f5e5993c2276e6879d67f8790702af60038b3fdeebf78ab1b01a6b5d25ea902"
+    }
+  },
+  "prompts": {
+    "koi-pond@v1": {
+      "composed": {
+        "agentic/web-off/subagents-off": "edf6048499bf5a0980567d589b845ec472b1a2d264c4b54caf1d229638d83c34",
+        "agentic/web-off/subagents-on": "0d2e1f117fecd93ca5d79808ddd06ea05ce7dde8108211c2f769a206df6a5404",
+        "agentic/web-on/subagents-off": "027f900ca32b9a76e5515614346f4b3bcc1ab9d65b03de734c7693d50e8b6347",
+        "agentic/web-on/subagents-on": "6d1e37ecee0f59315d09e6f2dcbc0940413865a2ae2f6546a07928da97f0e320",
+        "one-shot": "964303bb1f85d0f5ebc1dfd109945493b07ff5f26ebb840af268abfd65a895a8"
+      },
+      "preamble": 1,
+      "releasedAt": "2026-11-26T15:52:07.680Z",
+      "sha256": "b875add183f68bfaeeac20644f96ef15c3d1c2aa9a88f0c960f8cd1fe6106231"
+    },
+    "owl-at-dusk-alive@v1": {
+      "composed": {
+        "agentic/web-off/subagents-off/solid-backing-off": "e22da906f4ae88672106fc2518284eac2117928e011ee3875f013143c912a937",
+        "agentic/web-off/subagents-off/solid-backing-on": "83704a4e8c9055450ad995b9d8aeaeedda6b6128ad100da55a521b1ffcc89918",
+        "agentic/web-off/subagents-on/solid-backing-off": "f5a7e64acc9845bf554f6c3f2e68636c4a30431497a444a795d39e50d3f9a63b",
+        "agentic/web-off/subagents-on/solid-backing-on": "004c18f0c64692d3081517b09d858ca0cae012f212b3830afd37e6147f307e08",
+        "agentic/web-on/subagents-off/solid-backing-off": "fdd79b4f21c1323418b3d9e68fa157ee9a785945195eff54cf2b45ec6b51139e",
+        "agentic/web-on/subagents-off/solid-backing-on": "6f83dd377b79effc234d63e238a845b9866cb9f25bce9bbbf0bffaffd40555a2",
+        "agentic/web-on/subagents-on/solid-backing-off": "4160caf24f2b9215623105a2c14265e4e7115624c21c9207629d879d0b26bb4a",
+        "agentic/web-on/subagents-on/solid-backing-on": "f13aeab2c1b4963a016e62fe73df117441e8fa6b0923d9965a50d9969cdb357c",
+        "one-shot/solid-backing-off": "ab14d9ac6918263fb095e4d000bb3b8e986a4b121972ab61a0ceb34ce042607c",
+        "one-shot/solid-backing-on": "3e05d6eb8956b553af286035c5d96594ffdf67b646de3fcd411e511e494e65c0"
+      },
+      "preamble": 3,
+      "releasedAt": "2026-12-04T15:38:17.831Z",
+      "sha256": "dbf5695759e76dc0bc2fe54c545a9cdfab0c9317c1436533bd37d55648cd32ff"
+    },
+    "owl-at-dusk@v1": {
+      "composed": {
+        "agentic/web-off/subagents-off": "4e12a063065f0cb78033a419e7ec44b0018af24ca1f98ffddf224800980bfc8c",
+        "agentic/web-off/subagents-on": "8b5fdd24ea5eb5b7621d5a95c94bc68b830bf5cc08ce0611c51b51a70998f986",
+        "agentic/web-on/subagents-off": "a4623a2a935fef8700a9e7b7e6277572c325793613e75eb0961a3867e3728f5e",
+        "agentic/web-on/subagents-on": "958f21dee1ef4ea74d4f245b9e9cab3688a6e349610d5c17137b664feefa831a",
+        "one-shot": "4ddec442a29c0d6b1443d4d46deed34c00af69fd144b367bb50d73475afc8114"
+      },
+      "preamble": 1,
+      "releasedAt": "2026-11-26T15:52:05.317Z",
+      "sha256": "8a151ad0ff5fa62915f51cd10cf43b0f9e98a16acb0947b2c397d750ad47ed55"
+    },
+    "owl-at-dusk@v2": {
+      "composed": {
+        "agentic/web-off/subagents-off/solid-backing-off": "8fa36a2273afc6186ac9c16d66a50f31e269e011f4cbfdc56e98363e71db98f5",
+        "agentic/web-off/subagents-off/solid-backing-on": "61005466394715d40cdb5738181504d97d5bb4e039c8329d429f20259e793515",
+        "agentic/web-off/subagents-on/solid-backing-off": "4ccc6d5d0edc22856d7d4eac04fbe14ac3bfeb24b246348bcd434f8bc2dcd1d8",
+        "agentic/web-off/subagents-on/solid-backing-on": "07dc77fe66eac5615e915399eda86204e6aa9cb17fcba16a5dfa19601b17d511",
+        "agentic/web-on/subagents-off/solid-backing-off": "8da3b85de6525e8a3abacf7968acd215e9686bb51b5d42c34df1d6d4767913d3",
+        "agentic/web-on/subagents-off/solid-backing-on": "c0a7036f82aa062bb52dc5bd40c634f376ef63ce4c7cf46131f0ae22911fe04b",
+        "agentic/web-on/subagents-on/solid-backing-off": "78f719981ef3731b6834b709556087e43ef03273474b1e79326fd3cab2835f11",
+        "agentic/web-on/subagents-on/solid-backing-on": "e256a5a80e178bd01d8d74e0119433614d81487bf286c5791fc13cc6a6af4fe8",
+        "one-shot/solid-backing-off": "63c087c272a711d6e2b5e79181d90935addc0320cac66d18c3e245291149cebb",
+        "one-shot/solid-backing-on": "c61484bd83c6e1be92edff71f97ba75bf94212aa7670fede49b5c2638209c20f"
+      },
+      "preamble": 2,
+      "releasedAt": "2026-12-03T13:29:51.487Z",
+      "sha256": "5c5b2f7d21784a646818803afa5eff3ed2c05dd48ae6ffd73390882dca5cc662"
+    },
+    "owl-awakens@v1": {
+      "composed": {
+        "agentic/web-off/subagents-off/solid-backing-off": "f9b8fc2ec18bbeded342902be2ffab9eeb0e05573eceb14f4c18d99ca3679afc",
+        "agentic/web-off/subagents-off/solid-backing-on": "a6b55c9b91292d224a7a593b7af6a07c7560707e6333daefe7a61c9e9968d16b",
+        "agentic/web-off/subagents-on/solid-backing-off": "8fdbb816dd1ac0a7f29c078e6dd4b21133550000b326a6480486de922c266617",
+        "agentic/web-off/subagents-on/solid-backing-on": "2e3eef8a7ab8e05991116cc7ae8e9d7e28e89f01277ddaeadf379525d077787c",
+        "agentic/web-on/subagents-off/solid-backing-off": "3ec7f681a3a4418e6de9a6b8d36320ff53062decae20d3acc01c33ca8ec5d623",
+        "agentic/web-on/subagents-off/solid-backing-on": "27a36d24c7e850015a83a087ec9c1ce97f95151b45e0e61e625853c62a9f267e",
+        "agentic/web-on/subagents-on/solid-backing-off": "e2d671e7a13e20f8795b99dfae6c15b5a1fd67bc86f2d97e1042f3551e51c3ae",
+        "agentic/web-on/subagents-on/solid-backing-on": "8831029c69a497e94a7805dd2d90cb767d7b977da51a224f301f91ccb78c8e16",
+        "one-shot/solid-backing-off": "08ea5926495851cbfce9e7e18540d4c046e5f3875629cad2e4844938b12aeead",
+        "one-shot/solid-backing-on": "b6a31157b926bfb2986f1c600707d1785a092da0d7566946fc049b6c6d8e5c7b"
+      },
+      "preamble": 2,
+      "releasedAt": "2026-12-03T13:52:28.810Z",
+      "sha256": "0d42a99dc82f37c3a43d341cfedbb009d6da0a90f6afbf749f6c987dd07cbd27"
+    },
+    "tulip-bloom@v1": {
+      "composed": {
+        "agentic/web-off/subagents-off": "d6e5091edb5747975c8e3bb3e6ec2c470828eeded2e7c98cf52e62f9a368520c",
+        "agentic/web-off/subagents-on": "db42ffb1e373238e2437d8c75274d5d64868b5328996e1e28626b2eae1e68f0c",
+        "agentic/web-on/subagents-off": "15bc2b0c423100c772c2c1f3d7d79f535e0b142816e460f663da59726b355afd",
+        "agentic/web-on/subagents-on": "c150b7c61d0bc0d0f2caee889c86d126f14ea6d2cc10ff10dfa1dd165050aa30",
+        "one-shot": "abd09840751a5b1a61193d71264e436ee10ffae096964394e9d763448af4e4eb"
+      },
+      "preamble": 1,
+      "releasedAt": "2026-11-26T15:52:06.695Z",
+      "sha256": "59fa2ba93892db9d34b90cb3b6add277af1a390195c109b9d77a2db299e59b5e"
+    }
+  }
+}

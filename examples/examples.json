@@ -1,0 +1,6 @@
+[
+  { "file": "tulip-bloom/spring-bed.html", "prompt": "tulip-bloom@v1", "model": "Example set A" },
+  { "file": "tulip-bloom/paper-cuts.html", "prompt": "tulip-bloom@v1", "model": "Example set B" },
+  { "file": "koi-pond/still-water.html", "prompt": "koi-pond@v1", "model": "Example set A" },
+  { "file": "owl-at-dusk/last-light.html", "prompt": "owl-at-dusk@v1", "model": "Example set A" }
+]

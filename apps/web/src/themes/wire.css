@@ -1,0 +1,1854 @@
+/* Theme "Wireframe grid". Pure black, hairline grid, dashed column dividers, small uppercase mono
+   labels, a clean grotesk for text, dark cards and one cobalt accent; a pixel mosaic of shade glyphs sits in
+   the side margins (ThemeDecor). The UI stays monochrome so the art brings the colour. Dark only: the black
+   ground is the point of the look. The iframe itself and its attributes are never styled here.
+   The first block sets the shared tokens from ./tokens.css plus a few wire-only ones (--wire-*); the rest is
+   the skin, every rule scoped under [data-theme='wire']. Sizes are in rem off the root size below. */
+
+:root[data-theme='wire'] {
+  color-scheme: dark;
+
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: 'Inter', system-ui, sans-serif;
+
+  /* Text colours reach 4.5:1 on black and on the cards (themes/contrast.test.ts). */
+  --color-danger: #ff6b5b;
+  --color-warn: #e0a23a;
+  --color-ok: #5fbf8f;
+  --color-ok-ink: #5fbf8f;
+  --color-info: var(--wire-accent-ink);
+
+  --line-strong: var(--wire-accent);
+  --line: rgb(255 255 255 / 0.16);
+  --line-soft: rgb(255 255 255 / 0.12);
+  /* Card edges and table rows: strong enough to hold a card's outline on an IPS panel's raised black. */
+  --line-faint: rgb(255 255 255 / 0.14);
+  /* The guides in the margins only; they stay faint so they never compete with a card. */
+  --line-hair: rgb(255 255 255 / 0.09);
+
+  --screen-bg: #000;
+  --screen-ink: #8d8d8a;
+  --fullscreen-controls-bg: var(--wire-card);
+
+  --results-ink-2: var(--wire-ink-2);
+  --results-grid: rgb(255 255 255 / 0.12);
+  --results-baseline: rgb(255 255 255 / 0.28);
+  /* Bone and cobalt first: the UI stays monochrome until there are many targets. Every bar keeps 3:1 on the
+     chart card, and neighbours alternate between light and mid tones so that each pair of adjacent bars keeps
+     2:1 between them too, also the eighth and the neutral "other" of a ninth target (themes/contrast.test.ts):
+     bone, amber, pale blue, pink and the light grey other are light; cobalt, graphite, green and brick are mid. */
+  --results-series-1: #dedbd4;
+  --results-series-2: #3b5bff;
+  --results-series-3: #e0a23a;
+  --results-series-4: #6c6c69;
+  --results-series-5: #a8b8ff;
+  --results-series-6: #34795d;
+  --results-series-7: #f09abd;
+  --results-series-8: #b4503f;
+  --results-series-other: #b0b0aa;
+
+  --wire-bg: #000;
+  --wire-card: #131313;
+  --wire-card-2: #1a1a1a;
+  --wire-ink: #ececea;
+  /* Labels, captions and every other secondary text. */
+  --wire-ink-2: #9a9a96;
+  /* Disabled text, placeholders and decoration; 4.5:1 even on the hover grey. */
+  --wire-ink-3: #868681;
+  --wire-bone: #dedbd4;
+  /* Cobalt for fills and markers; too dark for text on the cards. */
+  --wire-accent: #3b5bff;
+  /* The accent as text and as the focus ring. */
+  --wire-accent-ink: #7d93ff;
+  /* Borders of inputs, buttons and the score segments: 3:1 on black and on the cards. --line stays for
+     the hairlines that only divide. */
+  --wire-line-control: #6e6e6a;
+  /* The border of a disabled button, checkbox or radio: about 2.3:1, visible but plainly off. */
+  --wire-line-disabled: #4d4d4a;
+  /* The centred column, wider on a big monitor: a single piece renders 1402 px wide at 2560 px (measured; the
+     panel's wider face gives 1500 px), and the margins keep room for the mosaic. */
+  --wire-column: 96rem;
+  /* The mosaic's cell: 40 px below a big monitor so it crowds the column less, larger from 1800 px. */
+  --wire-cell: 40px;
+  --wire-label: 400 max(12px, 0.75rem)/1.4 var(--font-mono);
+  /* The column's inner margin; the header's hairline runs through it to the column's edges. */
+  --wire-gutter: 2.75rem;
+  /* The failed and offline marker: an X of two bars, a shape rather than a glyph (see the run status). */
+  --wire-cross: polygon(
+    20% 0,
+    50% 30%,
+    80% 0,
+    100% 20%,
+    70% 50%,
+    100% 80%,
+    80% 100%,
+    50% 70%,
+    20% 100%,
+    0 80%,
+    30% 50%,
+    0 20%
+  );
+  /* The results chart stretches to the width of its card (ResultsPage reads this). */
+  --results-chart-fill: 1;
+  /* The widest art column that still fits above the fold on a wide screen (./wide.css): the screen's height
+     less the header, title, caption and the column's bottom padding (24.5rem; measured 358 px at a 15 px root
+     and 389 px at 16 px), as 16:10 plus the frame's padding. */
+  --art-column-max: calc((100vh - 24.5rem) * 1.6 + 2.5rem);
+
+  font-size: 14px;
+  font-family: var(--font-body);
+  background: var(--wire-bg);
+  color: var(--wire-ink);
+}
+
+/* From a 1500 px laptop screen up the root is 15 px. The smallest type
+   (labels, captions, markers) is max(12px, 0.75rem) or max(12px, 0.7857rem): never below 12 px,
+   whatever the root (themes/type-size.test.ts). */
+@media (min-width: 1400px) {
+  :root[data-theme='wire'] {
+    font-size: 15px;
+  }
+}
+
+/* From 1800 px the column takes the screen up to two mosaic cells on each side, and at most 2400 px: a 96rem
+   column left about 300 px of bare margin per side on a 2000 px window (seen in a review). */
+@media (min-width: 1800px) {
+  :root[data-theme='wire'] {
+    --wire-cell: 48px;
+    --wire-column: 2400px;
+  }
+}
+
+@media (min-width: 2300px) {
+  :root[data-theme='wire'] {
+    font-size: 16px;
+    --wire-cell: 56px;
+  }
+}
+
+/* Faint vertical guides in the side margins, one per mosaic cell and counted from each edge, so the mosaic
+   sits on them like a layout grid left visible. The column covers them; they never cross text. */
+[data-theme='wire'] body {
+  padding: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--line-hair) 0 1px, transparent 1px var(--wire-cell)) left
+      top / 50% 100% no-repeat fixed,
+    repeating-linear-gradient(270deg, var(--line-hair) 0 1px, transparent 1px var(--wire-cell))
+      right top / 50% 100% no-repeat fixed,
+    var(--wire-bg);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ── layout: an opaque centred column between two hairlines, with the mosaic in the margins ─────────── */
+
+[data-theme='wire'] main {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  /* Wide enough for the art to lead, narrow enough to leave the mosaic its margins. */
+  max-width: min(var(--wire-column), calc(100vw - 4 * var(--wire-cell)));
+  min-height: 100vh;
+  padding: 0 var(--wire-gutter) 4rem;
+  border-inline: 1px solid var(--line-faint);
+  background: var(--wire-bg);
+}
+
+/* Below 1800 px the mosaic keeps its margins and the column is narrow (1340 px at 1500), so the inner margin
+   gives up 0.5rem a side: with it, three outputs side by side and the scoring art render at least as wide as
+   in plain (measured: 364 and 747 px against plain's 411 and 754). */
+@media (max-width: 1799px) {
+  :root[data-theme='wire'] {
+    --wire-gutter: 2.25rem;
+  }
+}
+
+[data-theme='wire'] .theme-decor {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Each corner mosaic is cut to the whole cells that fit in its margin, so it never runs under the column.
+   The cells far from the corner go first. */
+[data-theme='wire'] .theme-mosaic {
+  position: absolute;
+  display: grid;
+  grid-auto-columns: var(--wire-cell);
+  grid-auto-rows: var(--wire-cell);
+  max-width: round(
+    down,
+    calc((100vw - min(var(--wire-column), 100vw - 4 * var(--wire-cell))) / 2),
+    var(--wire-cell)
+  );
+  overflow: hidden;
+}
+
+[data-theme='wire'] .theme-mosaic--tr {
+  top: calc(var(--wire-cell) * 1.5);
+  right: 0;
+  transform: scaleX(-1);
+}
+
+[data-theme='wire'] .theme-mosaic--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+/* From 1800 px the margins are two cells wide, too narrow for the mosaic to read as more than a strip beside
+   every page (seen in a review): only the corner beside the header keeps three rows of it. */
+@media (min-width: 1800px) {
+  [data-theme='wire'] .theme-mosaic--bl {
+    display: none;
+  }
+
+  [data-theme='wire'] .theme-mosaic--tr {
+    max-height: calc(var(--wire-cell) * 3);
+  }
+}
+
+[data-theme='wire'] .theme-mosaic__cell {
+  background: rgb(var(--g) var(--g) calc(var(--g) - 4));
+}
+
+/* A shade glyph stretched to fill its square: the ASCII half of the mosaic. */
+[data-theme='wire'] .theme-mosaic__cell--glyph {
+  overflow: hidden;
+  background: transparent;
+  color: rgb(calc(var(--g) * 1.6) calc(var(--g) * 1.6) calc(var(--g) * 1.6 - 6));
+  font: calc(var(--wire-cell) * 0.84) / var(--wire-cell) var(--font-mono);
+  text-align: center;
+  transform: scaleX(2.2);
+}
+
+/* ── header: logo, a two-line tag, nav and the theme switch, on one hairline ───────────────────────── */
+
+[data-theme='wire'] .app-header {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) auto;
+  align-items: start;
+  gap: 0 1.5rem;
+  margin: 0 calc(-1 * var(--wire-gutter)) 3.5rem;
+  padding: 1.75rem var(--wire-gutter) 1.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  font-family: var(--font-mono);
+  font-size: 0.8571rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .app-header h1 {
+  margin: 0;
+  font-size: 0.9286rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+[data-theme='wire'] .app-header h1 a {
+  text-decoration: none;
+}
+
+/* The mark is two cobalt quadrants, drawn rather than the glyph ▚, which the bundled Latin font lacks (see
+   the run status markers). */
+[data-theme='wire'] .app-header h1 a::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.6em;
+  background: conic-gradient(
+    transparent 0 25%,
+    var(--wire-accent) 0 50%,
+    transparent 0 75%,
+    var(--wire-accent) 0
+  );
+  vertical-align: -0.05em;
+}
+
+/* The tagline is quieter than the nav: it describes, the nav is what you use. */
+[data-theme='wire'] .app-header__tag {
+  display: block;
+  margin: 0;
+  color: var(--wire-ink-2);
+  line-height: 1.7;
+}
+
+[data-theme='wire'] .app-header nav {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-top: 1.25rem;
+  margin-left: 0;
+}
+
+[data-theme='wire'] .app-header nav a {
+  color: var(--wire-ink);
+  text-decoration: none;
+}
+
+[data-theme='wire'] .app-header nav a::after {
+  content: ' →';
+  content: ' →' / '';
+  color: var(--wire-ink-3);
+}
+
+[data-theme='wire'] .app-header nav a:hover,
+[data-theme='wire'] .app-header nav a:hover::after,
+[data-theme='wire'] .app-header nav a[aria-current='page'] {
+  color: var(--wire-bone);
+}
+
+[data-theme='wire'] .app-header nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--wire-accent);
+  text-underline-offset: 5px;
+}
+
+[data-theme='wire'] .app-header nav a[aria-current='page']::after {
+  color: var(--wire-accent);
+}
+
+[data-theme='wire'] .theme-picker {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--wire-ink-2);
+  font-size: max(12px, 0.7857rem);
+}
+
+[data-theme='wire'] .theme-picker__label {
+  margin: 0;
+}
+
+/* ── type ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-theme='wire'] h2 {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: 2.8571rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Small mono index labels above the big headings, numbered like the nav, as in a spec sheet. */
+[data-theme='wire'] main > :not(.app-header) > h2::before,
+[data-theme='wire'] .scoring__bar h2::before {
+  display: block;
+  margin-bottom: 0.9rem;
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .run-list > h2::before {
+  content: '01 / Index';
+  content: '01 / Index' / '';
+}
+
+[data-theme='wire'] .manual-run > h2::before {
+  content: '02 / Manual';
+  content: '02 / Manual' / '';
+}
+
+[data-theme='wire'] .scoring__bar h2::before {
+  content: '03 / Blind';
+  content: '03 / Blind' / '';
+}
+
+[data-theme='wire'] .results > h2::before {
+  content: '04 / Data';
+  content: '04 / Data' / '';
+}
+
+[data-theme='wire'] .settings > h2::before {
+  content: '05 / Config';
+  content: '05 / Config' / '';
+}
+
+/* The sign-in page borrows the settings markup but is no settings page. */
+[data-theme='wire'] .sign-in > h2::before {
+  content: '00 / Access';
+  content: '00 / Access' / '';
+}
+
+[data-theme='wire'] h3 {
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  font-size: 0.8571rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] a {
+  color: var(--wire-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--wire-ink-3);
+  text-underline-offset: 3px;
+}
+
+[data-theme='wire'] a:hover {
+  text-decoration-color: var(--wire-accent);
+}
+
+[data-theme='wire'] code {
+  font-family: var(--font-mono);
+  font-size: max(12px, 0.92em);
+}
+
+[data-theme='wire'] :focus-visible {
+  outline: 2px solid var(--wire-accent-ink);
+  outline-offset: 2px;
+}
+
+/* Only the 400 and 600 faces are bundled (themes/fonts.ts); 700 would be synthesised. */
+[data-theme='wire'] :is(b, strong, th) {
+  font-weight: 600;
+}
+
+/* Numbers that sit in columns or change in place keep their width. */
+[data-theme='wire']
+  :is(
+    .scoring__overall,
+    .scoring__bar,
+    .output-panel__meta dd,
+    .board__counts,
+    .board__hosts,
+    .board__runs,
+    .run-list__time,
+    .launch__accounts,
+    .results__table,
+    .tokens__table,
+    .accounts__table,
+    .export__table,
+    .prompts__table
+  ) {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme='wire'] [data-server] {
+  font-family: var(--font-mono);
+}
+
+/* ── controls ─────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-theme='wire'] button,
+[data-theme='wire'] input[type='file']::file-selector-button {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--wire-line-control);
+  border-radius: 0;
+  background: transparent;
+  color: var(--wire-ink);
+  font: max(12px, 0.7857rem)/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-theme='wire'] input[type='file'] {
+  color: var(--wire-ink-2);
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] input[type='file']::file-selector-button {
+  margin-right: 0.75rem;
+}
+
+/* Hover lights the edge up to bone, a clear step from the resting grey. */
+[data-theme='wire'] button:hover:not(:disabled) {
+  border-color: var(--wire-bone);
+  background: var(--wire-card-2);
+}
+
+[data-theme='wire'] button:disabled {
+  border-color: var(--wire-line-disabled);
+  color: var(--wire-ink-3);
+  cursor: default;
+}
+
+/* The form's main action is the one solid key. */
+[data-theme='wire'] button[type='submit'] {
+  border-color: var(--wire-bone);
+  background: var(--wire-bone);
+  color: var(--wire-bg);
+}
+
+[data-theme='wire'] button[type='submit']:hover:not(:disabled) {
+  background: var(--wire-ink);
+}
+
+[data-theme='wire'] button[type='submit']:disabled {
+  border-color: var(--wire-line-disabled);
+  background: transparent;
+  color: var(--wire-ink-3);
+}
+
+[data-theme='wire'] select,
+[data-theme='wire'] input:not([type]),
+[data-theme='wire'] input[type='text'],
+[data-theme='wire'] input[type='number'],
+[data-theme='wire'] textarea {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--wire-line-control);
+  border-radius: 0;
+  background: var(--wire-bg);
+  color: var(--wire-ink);
+  font: 0.8571rem/1.4 var(--font-mono);
+}
+
+[data-theme='wire'] textarea {
+  line-height: 1.55;
+}
+
+[data-theme='wire'] select:disabled,
+[data-theme='wire'] input:disabled,
+[data-theme='wire'] textarea:disabled {
+  color: var(--wire-ink-3);
+}
+
+[data-theme='wire'] ::placeholder {
+  color: var(--wire-ink-3);
+}
+
+[data-theme='wire'] input[type='checkbox'],
+[data-theme='wire'] input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 0.9286rem;
+  height: 0.9286rem;
+  margin: 0 0.35rem 0 0;
+  vertical-align: -0.15rem;
+  border: 1px solid var(--wire-line-control);
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-theme='wire'] input[type='radio'] {
+  border-radius: 50%;
+}
+
+[data-theme='wire'] input[type='checkbox']:checked,
+[data-theme='wire'] input[type='radio']:checked {
+  border-color: var(--wire-accent);
+  background: var(--wire-accent);
+  box-shadow: inset 0 0 0 2px var(--wire-bg);
+}
+
+/* Disabled: the quieter disabled border, not opacity, so the box itself stays visible. */
+[data-theme='wire'] input[type='checkbox']:disabled,
+[data-theme='wire'] input[type='radio']:disabled {
+  border-color: var(--wire-line-disabled);
+  cursor: default;
+}
+
+[data-theme='wire'] input[type='checkbox']:checked:disabled,
+[data-theme='wire'] input[type='radio']:checked:disabled {
+  background: var(--wire-ink-3);
+}
+
+/* ── cards: tables, outputs, forms and the chart ──────────────────────────────────────────────────── */
+
+[data-theme='wire'] .run-list table,
+[data-theme='wire'] .results__table,
+[data-theme='wire'] .prompts__table,
+[data-theme='wire'] .export__table,
+[data-theme='wire'] .tokens__table,
+[data-theme='wire'] .accounts__table,
+[data-theme='wire'] .output-panel,
+[data-theme='wire'] .scoring__layout > div:first-child,
+[data-theme='wire'] .scoring__form,
+[data-theme='wire'] .results__chart,
+[data-theme='wire'] .results__outputs,
+[data-theme='wire'] .export__form fieldset,
+[data-theme='wire'] .manual-run fieldset,
+[data-theme='wire'] .settings__form fieldset,
+[data-theme='wire'] .settings__preset {
+  border: 1px solid var(--line-faint);
+  border-radius: 0;
+  background: var(--wire-card);
+}
+
+[data-theme='wire'] .run-list table,
+[data-theme='wire'] .results__table,
+[data-theme='wire'] .prompts__table,
+[data-theme='wire'] .export__table,
+[data-theme='wire'] .tokens__table,
+[data-theme='wire'] .accounts__table {
+  font-size: 0.9286rem;
+}
+
+/* The run board's tables sit inside a batch card; a hairline frame keeps them the same table. */
+[data-theme='wire'] .board__runs {
+  border: 1px solid var(--line-faint);
+  border-collapse: collapse;
+  font-size: 0.9286rem;
+}
+
+[data-theme='wire'] .run-list th,
+[data-theme='wire'] .run-list td,
+[data-theme='wire'] .results__table th,
+[data-theme='wire'] .prompts__table th,
+[data-theme='wire'] .export__table th,
+[data-theme='wire'] .tokens__table th,
+[data-theme='wire'] .accounts__table th,
+[data-theme='wire'] .results__table td,
+[data-theme='wire'] .prompts__table td,
+[data-theme='wire'] .export__table td,
+[data-theme='wire'] .tokens__table td,
+[data-theme='wire'] .accounts__table td,
+[data-theme='wire'] .board__runs th,
+[data-theme='wire'] .board__runs td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line-faint);
+  border-left: 1px dashed var(--line);
+  vertical-align: middle;
+}
+
+[data-theme='wire'] .board__runs th,
+[data-theme='wire'] .board__runs td {
+  padding-block: 0.6rem;
+}
+
+[data-theme='wire'] .board__runs td {
+  vertical-align: baseline;
+}
+
+[data-theme='wire'] .run-list th:first-child,
+[data-theme='wire'] .run-list td:first-child,
+[data-theme='wire'] .results__table th:first-child,
+[data-theme='wire'] .prompts__table th:first-child,
+[data-theme='wire'] .export__table th:first-child,
+[data-theme='wire'] .tokens__table th:first-child,
+[data-theme='wire'] .accounts__table th:first-child,
+[data-theme='wire'] .results__table td:first-child,
+[data-theme='wire'] .prompts__table td:first-child,
+[data-theme='wire'] .export__table td:first-child,
+[data-theme='wire'] .tokens__table td:first-child,
+[data-theme='wire'] .accounts__table td:first-child,
+[data-theme='wire'] .board__runs th:first-child,
+[data-theme='wire'] .board__runs td:first-child {
+  border-left: 0;
+}
+
+[data-theme='wire'] .run-list thead th,
+[data-theme='wire'] .results__table thead th,
+[data-theme='wire'] .prompts__table thead th,
+[data-theme='wire'] .export__table thead th,
+[data-theme='wire'] .tokens__table thead th,
+[data-theme='wire'] .accounts__table thead th,
+[data-theme='wire'] .board__runs thead th {
+  background: var(--wire-bg);
+  color: var(--wire-ink-2);
+  font: 400 max(12px, 0.75rem) var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── run list ─────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A row lights up under the pointer, so a long row can be followed to its link or key. */
+[data-theme='wire']
+  :is(
+    .run-list,
+    .results__table,
+    .tokens__table,
+    .accounts__table,
+    .export__table,
+    .prompts__table,
+    .board__runs
+  )
+  tbody
+  tr:hover
+  > * {
+  background: var(--wire-card-2);
+}
+
+[data-theme='wire'] .run-list__time,
+[data-theme='wire'] .run-list__mode {
+  color: var(--wire-ink-2);
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .run-list__prompt {
+  font: 0.8571rem var(--font-mono);
+}
+
+/* The target is a model id and a family, like the prompt beside it: mono, as is the Open link. Only the
+   flag notes stay in the grotesk. */
+[data-theme='wire'] :is(.run-list__target, .run-list__open) {
+  font: 0.8571rem var(--font-mono);
+}
+
+/* Eight columns on a 1500 px screen. The target's model id never breaks (./wide.css keeps an id in a cell on
+   one line), so the target column is as wide as the longest id. From 1800 px Mode stays on one line too;
+   below that it wraps between its words ("agentic, web off," / "subagents off"), which gives the table the
+   ~120 px it needs to stay inside its column instead of running into the mosaic (the table ran to
+   x=1452 in a column that ends at 1420). A flagged run's note takes no width of its own (contain:
+   inline-size) and wraps to the width the flag keys give the column, at least 12rem, so a long reason makes
+   the row taller instead. */
+[data-theme='wire'] .run-list__mode {
+  white-space: nowrap;
+}
+
+@media (max-width: 1799px) {
+  [data-theme='wire'] .run-list__mode {
+    white-space: normal;
+  }
+}
+
+[data-theme='wire'] .run-list :is(th, td) {
+  padding-inline: 0.65rem;
+}
+
+/* The wireframe's column is narrower than the control panel's below 1800 px (the mosaic keeps its margin),
+   so the cells give up a little padding there to keep all eight columns inside the card, with a run error
+   wrapping and Mode on two lines (./wide.css). */
+@media (max-width: 1799px) {
+  [data-theme='wire'] .run-list :is(th, td) {
+    padding-inline: 0.4rem;
+  }
+}
+
+/* A grid, not the base flex row: a flex row counts the note and Undo side by side when the table sizes
+   the column, a grid only the wider of the two. */
+[data-theme='wire'] .run-list .run-flag {
+  display: grid;
+  justify-items: start;
+}
+
+[data-theme='wire'] .run-list .run-flag__note {
+  justify-self: stretch;
+  min-width: 12rem;
+  max-width: none;
+  contain: inline-size;
+}
+
+[data-theme='wire'] .run-list__time,
+[data-theme='wire'] .run-list__prompt,
+[data-theme='wire'] .run-list__status,
+[data-theme='wire'] .run-list__open {
+  white-space: nowrap;
+}
+
+/* Run status as a marker with its own shape, one mapping for the run list and the run board: a hollow square
+   while queued, a cobalt triangle while running, a bone square when done, a red cross when failed, a grey bar
+   once abandoned and an amber diamond when it needs approval. Colour alone does not do it on black: failed
+   and needs-approval are 1.25:1 apart, running and abandoned 1.39:1 (measured in a review). The word is
+   always written next to it, and the marker is hidden from screen readers. The theme is unlayered, so these
+   rules beat the coloured statuses of BoardPage.css in the base layer (./layers.ts). */
+[data-theme='wire'] .board__status[data-status] {
+  padding: 0;
+  border: 0;
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status] {
+  opacity: 1;
+  color: var(--wire-ink);
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='queued'] {
+  color: var(--wire-ink-2);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='failed'] {
+  color: var(--color-danger);
+}
+
+/* Drawn with CSS, not glyphs: the bundled mono font is a Latin subset, so a glyph came from whatever fallback
+   the OS has, and on Windows Consolas lacks the triangle, cross and diamond, which then came from Segoe UI
+   Symbol at another weight. Every marker is the same box in the same cell (0.65em plus
+   margins, 1.5em in all), so the words line up; the shape comes from a clip-path or an inset ring. */
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status]::before,
+[data-theme='wire'] .board__hosts li::before {
+  content: '';
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin: 0 0.55em 0 0.3em;
+  background: currentColor;
+  color: var(--wire-ink-3);
+  font-size: max(12px, 0.75rem);
+  vertical-align: 0;
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='queued']::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: var(--wire-ink-2);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='running']::before {
+  color: var(--wire-accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='done']::before {
+  color: var(--wire-bone);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='failed']::before {
+  color: var(--color-danger);
+  clip-path: var(--wire-cross);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='abandoned']::before {
+  clip-path: inset(34% 0);
+}
+
+[data-theme='wire'] :is(.run-list__status, .board__status)[data-status='needs-approval']::before {
+  color: var(--color-warn);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* A judge run's tag in front of its prompt, on the board and the run list: mono like the statuses,
+   in a square box with no marker, so it never reads as a status. */
+[data-theme='wire'] :is(.board__kind, .run-list__kind) {
+  border-style: solid;
+  border-radius: 0;
+  color: var(--wire-ink-2);
+  font: max(12px, 0.8571rem) var(--font-mono);
+}
+
+/* "over limit" and "late" beside a run's status: the judge tag's square box and mono, in the warning
+   colour. The Start anyway confirm is a square box like the cards around it. */
+[data-theme='wire'] .board__over-limit,
+[data-theme='wire'] .board__late {
+  border-radius: 0;
+  font: max(12px, 0.8571rem) var(--font-mono);
+}
+
+[data-theme='wire'] .board__confirm {
+  border-radius: 0;
+}
+
+/* The status word stays on one line beside its marker; the error after it wraps, so a long one makes the row
+   taller instead of pushing Output and Mistake? off the screen, and a long path or id breaks anywhere
+   rather than widen the column. */
+[data-theme='wire'] .run-list__error {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A flagged run ("show flagged runs") reads as not counting through grey text and a struck-out prompt, not
+   through opacity, which took its text below 4.5:1. */
+[data-theme='wire'] .run-list__flagged td {
+  opacity: 1;
+  color: var(--wire-ink-2);
+}
+
+/* The prompt id is an inline block (components/Id.tsx), which a decoration does not reach on its own. */
+[data-theme='wire'] .run-list__flagged :is(.run-list__prompt, .run-list__prompt .id-text) {
+  text-decoration: line-through;
+}
+
+[data-theme='wire'] .run-list__open a,
+[data-theme='wire'] .results__table td a {
+  text-decoration: none;
+}
+
+[data-theme='wire'] .run-list__open a::after,
+[data-theme='wire'] .results__table td a::after {
+  content: ' →';
+  content: ' →' / '';
+  color: var(--wire-ink-3);
+}
+
+[data-theme='wire'] .run-list__actions {
+  margin: 0 0 1.25rem;
+  font: 0.8571rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Actions that are links (a new run, a new scoring order, cancel) are keys like the buttons beside them. */
+[data-theme='wire'] :is(.run-list__actions, .scoring__nav, .manual-run__row) > a {
+  display: inline-block;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--wire-line-control);
+  color: var(--wire-ink);
+  font: max(12px, 0.7857rem)/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] :is(.run-list__actions, .scoring__nav, .manual-run__row) > a:hover {
+  border-color: var(--wire-bone);
+  background: var(--wire-card-2);
+}
+
+[data-theme='wire'] .run-list__actions a::before {
+  content: '+ ';
+  content: '+ ' / '';
+  color: var(--wire-accent-ink);
+}
+
+[data-theme='wire'] .run-list__actions label {
+  color: var(--wire-ink-2);
+}
+
+/* A key the width of its label, on one line, wherever the flag control sits. */
+[data-theme='wire'] .run-flag button {
+  flex: none;
+  justify-self: start;
+  padding: 0.3rem 0.5rem;
+  border-style: dashed;
+  color: var(--wire-ink-2);
+  font-size: max(12px, 0.75rem);
+  /* Tighter than the other keys, so the label fits the spec column on one line. */
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* A long reason wraps instead of widening the column until Target and Mode break. */
+[data-theme='wire'] .run-flag__note {
+  max-width: 36ch;
+  font: 0.8571rem var(--font-mono);
+}
+
+/* ── output view: the art in a dark card with an inner wireframe box, specs as a grid of cells ─────── */
+
+[data-theme='wire'] .output-page > p:first-child {
+  margin: 0 0 1.25rem;
+  font: 0.8571rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .output-page > p:first-child a {
+  color: var(--wire-ink-2);
+  text-decoration: none;
+}
+
+[data-theme='wire'] .output-panel {
+  overflow: hidden;
+}
+
+[data-theme='wire'] .output-frame {
+  margin: 0;
+  padding: 1.25rem 1.25rem 0;
+}
+
+[data-theme='wire'] .output-frame__viewport {
+  border: 1px solid var(--line);
+}
+
+[data-theme='wire'] .output-frame__status {
+  font-family: var(--font-mono);
+}
+
+/* Prompt slug and model name stay as written. */
+[data-theme='wire'] .output-frame figcaption {
+  padding: 1rem 0;
+  font: 0.8571rem var(--font-mono);
+  text-wrap: balance;
+}
+
+/* A square in a square, drawn rather than the glyph ▣ (see the run status markers). */
+[data-theme='wire'] .output-frame figcaption > span::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.6em;
+  padding: 2px;
+  border: 1px solid var(--wire-accent);
+  background: var(--wire-accent) content-box;
+  vertical-align: -0.02em;
+}
+
+[data-theme='wire'] .output-panel__meta {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0;
+  margin-right: -1px;
+  border-top: 1px solid var(--line-faint);
+  font-size: 0.9286rem;
+}
+
+[data-theme='wire'] .output-panel__field {
+  display: block;
+  padding: 0.9rem 1.25rem 1rem;
+  border-right: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line-faint);
+}
+
+[data-theme='wire'] .output-panel__meta dt {
+  margin-bottom: 0.35rem;
+  opacity: 1;
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .output-panel__flagged {
+  margin: 1.25rem 1.25rem 0;
+  border-left-color: var(--color-warn);
+  background: color-mix(in srgb, var(--color-warn) 10%, transparent);
+}
+
+/* Side by side, the art fills its card edge to edge, as the card's top, and the cards stand closer: three
+   outputs then render at least as wide as in plain on a 1500 px screen. */
+[data-theme='wire'] .output-page__grid {
+  gap: 0.75rem;
+}
+
+[data-theme='wire'] .output-page__grid .output-frame {
+  padding: 0;
+}
+
+[data-theme='wire'] .output-page__grid .output-frame__viewport {
+  border: 0;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+[data-theme='wire'] .output-page__grid .output-frame figcaption {
+  padding-inline: 1.25rem;
+}
+
+/* Side by side, an odd last cell takes the whole row instead of leaving half a cell empty. A field that holds
+   a model id (Target, Reported model) or tool names (`mcp__t3-code__delegate_task`) takes the whole row so the
+   name fits on one line, and so does an odd cell right before it. */
+[data-theme='wire'] .output-page__grid .output-panel__field:last-child:nth-child(odd),
+[data-theme='wire'] .output-page__grid .output-panel__field--id,
+[data-theme='wire'] .output-page__grid .output-panel__field--tools,
+[data-theme='wire']
+  .output-page__grid
+  .output-panel__field:nth-child(odd):has(
+    + :is(.output-panel__field--id, .output-panel__field--tools)
+  ) {
+  grid-column: 1 / -1;
+}
+
+/* One output on a wide screen (layout in ./wide.css): the specs and the turn metrics become one column
+   beside the art, so the piece and its caption fit above the fold. Each spec is one row, label beside value,
+   so the column stays short. */
+@media (min-width: 1400px) {
+  [data-theme='wire'] .output-page__single .output-frame {
+    padding-bottom: 0.25rem;
+  }
+
+  [data-theme='wire'] .output-page__single .output-panel__specs {
+    align-self: stretch;
+    border-left: 1px dashed var(--line);
+  }
+
+  [data-theme='wire'] .output-page__single .output-panel__meta {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    margin: 0;
+    border-top: 0;
+  }
+
+  [data-theme='wire'] .output-page__single .output-panel__field {
+    display: grid;
+    grid-template-columns: 7.75rem minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: baseline;
+    padding: 0.55rem 1.25rem;
+    border-right: 0;
+  }
+
+  [data-theme='wire'] .output-page__single .output-panel__meta dt {
+    margin: 0;
+  }
+
+  /* A model id needs the whole row: its label goes above it (./wide.css). */
+  [data-theme='wire'] .output-page__single .output-panel__field--id {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
+
+/* Laptop height, and a 2048 x 1152 window: the spec column stays compact enough for the whole readout to sit
+   above the fold (at 1152 px high it measured 1172 px before). */
+@media (min-width: 1400px) and (max-height: 1200px) {
+  [data-theme='wire'] .output-page__single .output-panel__meta {
+    font-size: 0.8571rem;
+  }
+
+  /* Effort, T3 options and Host config added three rows: tighter rows keep them above the fold. */
+  [data-theme='wire'] .output-page__single .output-panel__field {
+    padding-block: 0.2rem;
+  }
+
+  [data-theme='wire'] .output-page__single .output-frame figcaption {
+    padding-block: 0.75rem;
+  }
+
+  /* The options note at the size of the specs, so it does not push "T3 options" below the fold. */
+  [data-theme='wire'] .output-page__single .turn-metrics__flag {
+    margin-block: 0.5rem;
+    padding-block: 0.35rem;
+    font-size: 0.8571rem;
+  }
+}
+
+/* The turn's metrics continue the spec grid instead of starting a box of their own. */
+[data-theme='wire'] .turn-metrics {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+[data-theme='wire'] .turn-metrics__flag {
+  margin: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--color-warn) 10%, transparent);
+}
+
+/* The rounds of a run and the follow-up box: two cards under the output, labels in the mono label
+   strip, the current round marked with the accent line. */
+[data-theme='wire'] .run-history {
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+[data-theme='wire'] .run-history__chain,
+[data-theme='wire'] .run-history__followup {
+  padding: 1.25rem;
+  border: 1px solid var(--line-faint);
+  background: var(--wire-card);
+}
+
+[data-theme='wire'] .run-history h3,
+[data-theme='wire'] .run-history__field {
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .run-history__field > textarea {
+  color: var(--wire-ink);
+  font: 0.9286rem var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme='wire'] .run-history__list {
+  border-top: 1px solid var(--line-faint);
+  font-size: 0.9286rem;
+}
+
+[data-theme='wire'] .run-history__item {
+  padding: 0.65rem 0 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--line-faint);
+  border-left: 1px dashed var(--line);
+}
+
+[data-theme='wire'] .run-history__item + .run-history__item {
+  margin-top: 0;
+}
+
+[data-theme='wire'] .run-history__item--current {
+  border-left: 2px solid var(--wire-accent);
+}
+
+[data-theme='wire'] .run-history__round {
+  font: 0.8571rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .run-history__what,
+[data-theme='wire'] .run-history__hint,
+[data-theme='wire'] .run-history__this {
+  color: var(--wire-ink-2);
+  opacity: 1;
+}
+
+[data-theme='wire'] .run-history__what {
+  font-family: var(--font-mono);
+}
+
+/* ── manual run and settings: fieldsets become cards with a mono label strip ──────────────────────── */
+
+[data-theme='wire'] .export__form fieldset,
+[data-theme='wire'] .manual-run fieldset,
+[data-theme='wire'] .settings__form fieldset,
+[data-theme='wire'] .settings__preset {
+  padding: 1.25rem;
+}
+
+/* The legend is the card's top strip (it floats inside the box, ./wide.css). */
+[data-theme='wire'] .export__form legend,
+[data-theme='wire'] .manual-run legend,
+[data-theme='wire'] .settings legend,
+[data-theme='wire'] .launch legend {
+  padding: 0 0 0.85rem;
+  border-bottom: 1px dashed var(--line);
+  color: var(--wire-ink);
+  font: var(--wire-label);
+  font-size: 0.8571rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .export__field,
+[data-theme='wire'] .manual-run label,
+[data-theme='wire'] .settings__label,
+[data-theme='wire'] .accounts__field > label,
+[data-theme='wire'] .settings__row > label,
+[data-theme='wire'] .settings__member,
+[data-theme='wire'] .settings__check {
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The controls inside a label keep their own case; the member's own labels (Family, Model, …) do not. */
+[data-theme='wire'] .export__field > :is(input, select, textarea),
+[data-theme='wire'] .manual-run label > :is(input, select, textarea),
+[data-theme='wire'] .settings__member :is(input, select, textarea),
+[data-theme='wire'] .settings__check > :is(input, select, textarea) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme='wire'] .export__hint,
+[data-theme='wire'] .manual-run__hint,
+[data-theme='wire'] .settings__hint {
+  color: var(--wire-ink-2);
+  opacity: 1;
+  font-size: 0.8929rem;
+}
+
+[data-theme='wire'] .settings__meta {
+  opacity: 1;
+  color: var(--wire-ink-2);
+  font-style: normal;
+}
+
+[data-theme='wire'] .settings__intro,
+[data-theme='wire'] .export__intro,
+[data-theme='wire'] .manual-run > p {
+  color: var(--wire-ink-2);
+}
+
+[data-theme='wire'] .settings > section + section {
+  margin-top: 2.5rem;
+}
+
+[data-theme='wire'] .settings > section > .settings__hint {
+  margin-bottom: 1rem;
+}
+
+[data-theme='wire'] .settings__setting {
+  padding: 0.7rem 0 0.7rem 0.75rem;
+  border-left-width: 2px;
+}
+
+[data-theme='wire'] .settings__setting + .settings__setting {
+  border-top: 1px dashed var(--line-faint);
+}
+
+[data-theme='wire'] .settings__panel-row {
+  border-bottom-color: var(--line-faint);
+}
+
+[data-theme='wire'] .settings__preset fieldset {
+  border-color: var(--line-faint);
+  background: var(--wire-bg);
+}
+
+[data-theme='wire'] .export__saved,
+[data-theme='wire'] .settings__saved {
+  color: var(--color-ok);
+  opacity: 1;
+  font: max(12px, 0.7857rem) var(--font-mono);
+}
+
+/* ── blind scoring: rubric criteria as rows, 1–5 as a segmented control ───────────────────────────── */
+
+[data-theme='wire'] .scoring__bar {
+  align-items: end;
+  gap: 0.75rem 2rem;
+  margin-bottom: 2rem;
+  color: var(--wire-ink-2);
+  font: 0.8571rem var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .scoring__bar h2 {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--wire-ink);
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+
+[data-theme='wire'] .scoring__layout {
+  gap: 1.25rem;
+}
+
+[data-theme='wire'] .scoring__layout > div:first-child {
+  position: sticky;
+  top: 1rem;
+}
+
+[data-theme='wire'] .scoring__meta {
+  padding: 0 1.25rem 1.25rem;
+  font-size: 0.9286rem;
+}
+
+[data-theme='wire'] .scoring__meta dt {
+  opacity: 1;
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  line-height: 1.9;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .scoring__meta summary {
+  color: var(--wire-ink-2);
+  cursor: pointer;
+}
+
+[data-theme='wire'] .scoring__form {
+  display: grid;
+  gap: 0;
+}
+
+[data-theme='wire'] .scoring__form fieldset {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+/* A legend cannot sit inside a grid cell, so it floats over the first row. The criterion's name is the
+   heading of its row: brighter, heavier and larger than the anchors under it. */
+[data-theme='wire'] .scoring__form legend {
+  float: left;
+  grid-column: 1;
+  padding: 0.25rem 0 0;
+  color: var(--wire-ink);
+  font: 600 0.9286rem/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .scoring__weight {
+  color: var(--wire-accent-ink);
+  opacity: 1;
+}
+
+[data-theme='wire'] .scoring__points {
+  grid-column: 2;
+  grid-row: 1;
+  gap: 0;
+  border: 1px solid var(--wire-line-control);
+}
+
+[data-theme='wire'] .scoring__points label {
+  position: relative;
+  justify-content: center;
+  width: 2.15rem;
+  height: 1.95rem;
+  border-left: 1px solid var(--wire-line-control);
+  color: var(--wire-ink-2);
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .scoring__points label:first-child {
+  border-left: 0;
+}
+
+/* The radio stays in place and clickable over the whole segment; only its look is hidden. */
+[data-theme='wire'] .scoring__points input {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+[data-theme='wire'] .scoring__points label:hover {
+  background: var(--wire-card-2);
+  color: var(--wire-ink);
+}
+
+[data-theme='wire'] .scoring__points label:has(input:checked) {
+  background: var(--wire-bone);
+  color: var(--wire-bg);
+}
+
+[data-theme='wire'] .scoring__points label:has(input:focus-visible) {
+  outline: 2px solid var(--wire-accent-ink);
+  outline-offset: -2px;
+}
+
+/* Keyboard scoring focuses the segment it picks, and the cobalt ring inside a bone segment is only 2:1.
+   There the ring moves outside the segment, onto the card, and paints over its neighbours. */
+[data-theme='wire'] .scoring__points label:has(input:checked:focus-visible) {
+  z-index: 1;
+  outline-offset: 2px;
+}
+
+[data-theme='wire'] .scoring__anchors,
+[data-theme='wire'] .scoring__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--wire-ink-2);
+  font-size: 0.8929rem;
+  opacity: 1;
+}
+
+[data-theme='wire'] .scoring__anchors b {
+  display: inline-block;
+  width: 1.1rem;
+  color: var(--wire-ink-2);
+  font: 400 max(12px, 0.7857rem) var(--font-mono);
+}
+
+/* A criterion that does not apply: its text stays readable, its segments show as disabled. */
+[data-theme='wire'] .scoring__na {
+  opacity: 1;
+  color: var(--wire-ink-2);
+}
+
+[data-theme='wire'] .scoring__na .scoring__points label {
+  color: var(--wire-ink-3);
+}
+
+[data-theme='wire'] .scoring__comment,
+[data-theme='wire'] .scoring__overall,
+[data-theme='wire'] .scoring__actions,
+[data-theme='wire'] .scoring__form > .scoring__problem {
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+}
+
+[data-theme='wire'] .scoring__comment {
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .scoring__comment textarea {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme='wire'] .scoring__overall {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* The saved total is a side note to the live one: small, and never split over two lines. */
+[data-theme='wire'] .scoring__saved {
+  color: var(--wire-ink-2);
+  font: 0.8571rem var(--font-mono);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+[data-theme='wire'] .scoring__actions {
+  padding-bottom: 1.25rem;
+}
+
+[data-theme='wire'] .scoring__done {
+  border-left-color: var(--wire-accent);
+  background: var(--wire-card);
+}
+
+/* ── results ──────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-theme='wire'] .results__filters {
+  gap: 0.5rem 2rem;
+  margin: 0 0 1.5rem;
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .results__filters select {
+  margin-left: 0.5rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme='wire'] .results__summary {
+  color: var(--wire-ink-2);
+  font-size: 0.9286rem;
+}
+
+/* The card runs the width of the table under it and the chart fills it (--results-chart-fill, read by
+   ResultsPage), so a wide screen shows a wide chart instead of a small card beside empty black. A chart with
+   more bars than fit still scrolls inside the card. */
+[data-theme='wire'] .results__chart {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+}
+
+[data-theme='wire'] .results__chart figcaption,
+[data-theme='wire'] .results__table caption {
+  font: var(--wire-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .results__legend {
+  margin: 0.75rem 0 1rem;
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .results__swatch {
+  border-radius: 0;
+}
+
+[data-theme='wire'] .results-chart__grid {
+  stroke-dasharray: 2 4;
+}
+
+/* The axis labels come out of ResultsChart at 12 px; the theme sizes them with the rest of its type. */
+[data-theme='wire'] .results-chart__axis text {
+  font-family: var(--font-mono);
+  font-size: max(12px, 0.75rem);
+}
+
+[data-theme='wire'] .results__table {
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .results__table tbody th {
+  white-space: nowrap;
+}
+
+/* Score columns line up on the right, so their digits do. */
+[data-theme='wire'] .results__table :is(td, thead th:not(:first-child)) {
+  text-align: right;
+}
+
+[data-theme='wire'] .results__table caption {
+  padding-bottom: 0.75rem;
+}
+
+[data-theme='wire'] .results__outputs {
+  padding: 1rem 1.25rem;
+}
+
+[data-theme='wire'] fieldset {
+  border-color: var(--line-faint);
+}
+
+/* ── prompts: the list and the facts in cards, the composed text in a black box ───────────────────── */
+
+[data-theme='wire'] .prompts__intro,
+[data-theme='wire'] .prompts__hint,
+[data-theme='wire'] .prompts__variant-meta,
+[data-theme='wire'] .prompts__title {
+  color: var(--wire-ink-2);
+}
+
+[data-theme='wire'] .prompts__hint,
+[data-theme='wire'] .prompts__variant-meta {
+  font-size: 0.8929rem;
+}
+
+[data-theme='wire'] .prompts__table {
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .prompts__table caption,
+[data-theme='wire'] .prompts__facts dt {
+  color: var(--wire-ink-2);
+  font: var(--wire-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .prompts__table caption {
+  padding-bottom: 0.75rem;
+}
+
+[data-theme='wire'] .prompts > .prompts__facts,
+[data-theme='wire'] .prompts__variant {
+  padding: 1.25rem;
+  border: 1px solid var(--line-faint);
+  background: var(--wire-card);
+}
+
+[data-theme='wire'] .prompts__variant .prompts__facts {
+  margin-top: 0;
+}
+
+[data-theme='wire'] .prompts__facts dd {
+  font: 0.8571rem/1.5 var(--font-mono);
+}
+
+/* A set line height: with `normal` the 600 face's own metrics set the picked variant 3 px lower. */
+[data-theme='wire'] .prompts__variants {
+  font: 0.8571rem/1.5 var(--font-mono);
+}
+
+/* Only the 400 and 600 faces are bundled (themes/fonts.ts); bold would be synthesised. */
+[data-theme='wire'] .prompts__variants a[aria-current] {
+  font-weight: 600;
+}
+
+[data-theme='wire'] .prompts__text {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line-faint);
+  background: var(--wire-bg);
+  color: var(--wire-ink);
+  font: 0.8571rem/1.55 var(--font-mono);
+}
+
+/* ── launch dialog and run board ──────────────────────────────────────────────────────────────────── */
+
+[data-theme='wire'] .launch fieldset,
+[data-theme='wire'] .board__batch,
+[data-theme='wire'] .board__archive {
+  padding: 1.25rem;
+  border: 1px solid var(--line-faint);
+  background: var(--wire-card);
+}
+
+[data-theme='wire'] .launch > h2::before {
+  content: 'Batch / Launch';
+  content: 'Batch / Launch' / '';
+}
+
+[data-theme='wire'] .board > h2::before {
+  content: 'Batch / Live';
+  content: 'Batch / Live' / '';
+}
+
+[data-theme='wire'] .export > h2::before {
+  content: 'Output / Export';
+  content: 'Output / Export' / '';
+}
+
+[data-theme='wire'] .launch__intro,
+[data-theme='wire'] .launch__hint,
+[data-theme='wire'] .board__hint,
+[data-theme='wire'] .board__line {
+  color: var(--wire-ink-2);
+  opacity: 1;
+}
+
+[data-theme='wire'] .launch__setting {
+  padding: 0.6rem 0 0.6rem 0.75rem;
+  border-left-width: 2px;
+}
+
+/* The batch note is a card of its own, like the fieldsets around it. */
+[data-theme='wire'] .launch__form > .launch__setting {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line-faint);
+  background: var(--wire-card);
+}
+
+[data-theme='wire'] .launch__setting ~ .launch__setting {
+  border-top: 1px dashed var(--line-faint);
+}
+
+[data-theme='wire'] .launch__setting > label,
+[data-theme='wire'] .board__stream,
+[data-theme='wire'] .board__counts {
+  color: var(--wire-ink-2);
+  opacity: 1;
+  font: var(--wire-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .board__stream[data-stream='reconnecting'] {
+  color: var(--color-warn);
+}
+
+/* Where a value comes from, sometimes a whole sentence: small mono, but in its own case. */
+[data-theme='wire'] .launch__source {
+  color: var(--wire-ink-2);
+  opacity: 1;
+  font: 0.8214rem/1.45 var(--font-mono);
+}
+
+[data-theme='wire'] .launch__instance {
+  padding: 0.75rem;
+  border: 1px dashed var(--line);
+  background: var(--wire-bg);
+}
+
+[data-theme='wire'] .launch__instance-name {
+  font: 600 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .launch__accounts,
+[data-theme='wire'] .launch__estimate,
+[data-theme='wire'] .board__runs td:first-child {
+  font: 0.8571rem var(--font-mono);
+}
+
+[data-theme='wire'] .launch__accounts th {
+  color: var(--wire-ink-2);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme='wire'] .launch__fake {
+  background: color-mix(in srgb, var(--color-warn) 10%, transparent);
+}
+
+[data-theme='wire'] .launch__actions button {
+  padding: 0.6rem 1.1rem;
+}
+
+/* Prompt slugs stay as written: uppercase would turn koi-pond@v1 into a different-looking name. */
+[data-theme='wire'] .launch__choices label {
+  font: 0.8571rem var(--font-mono);
+}
+
+/* Hosts as one strip of cells, each with a square marker; every cell as tall as the strip, so the dashed
+   dividers run from edge to edge. */
+[data-theme='wire'] .board__hosts {
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--line-faint);
+  background: var(--wire-card);
+}
+
+[data-theme='wire'] .board__hosts li {
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-right: 1px dashed var(--line);
+  font-size: 0.9286rem;
+}
+
+[data-theme='wire'] .board__hosts li:last-child {
+  border-right: 0;
+}
+
+[data-theme='wire'] .board__hosts li[data-state='online']::before {
+  color: var(--color-ok-ink);
+}
+
+/* Green and red are 1.3:1 apart on black, so an offline host gets the failed run's cross. */
+[data-theme='wire'] .board__hosts li[data-state='offline']::before {
+  color: var(--color-danger);
+  clip-path: var(--wire-cross);
+}
+
+[data-theme='wire'] .board__batch[data-marked] {
+  border-color: var(--wire-accent);
+}
+
+[data-theme='wire'] .board__thread {
+  font-family: var(--font-mono);
+}
+
+/* ── phone width: keep it working, nothing more (there is no phone layout yet) ────────────────── */
+
+@media (max-width: 40rem) {
+  /* :root, so it outranks the token block at the top. */
+  :root[data-theme='wire'] {
+    --wire-cell: 22px;
+  }
+
+  [data-theme='wire'] main {
+    max-width: none;
+    padding: 0 1rem 3rem;
+    border: 0;
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  [data-theme='wire'] .theme-mosaic--tr {
+    top: 0;
+    opacity: 0.8;
+  }
+
+  [data-theme='wire'] .theme-mosaic--bl {
+    display: none;
+  }
+
+  [data-theme='wire'] .app-header {
+    grid-template-columns: 1fr auto;
+    margin: 0 -1rem 2.25rem;
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  [data-theme='wire'] .app-header__tag {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0.5rem;
+    color: var(--wire-ink-2);
+  }
+
+  [data-theme='wire'] .theme-picker {
+    grid-column: 2;
+  }
+
+  /* Hidden from sight only: the label still names the select for a screen reader. */
+  [data-theme='wire'] .theme-picker__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-theme='wire'] .app-header nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    gap: 0.35rem 1.25rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--line);
+  }
+
+  [data-theme='wire'] h2 {
+    font-size: 2.25rem;
+  }
+
+  [data-theme='wire'] .run-list table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  [data-theme='wire'] .results__chart {
+    padding: 1rem 0.75rem;
+  }
+
+  [data-theme='wire'] .results__table th,
+  [data-theme='wire'] .results__table td {
+    padding: 0.6rem 0.5rem;
+  }
+
+  [data-theme='wire'] .results__table tbody th {
+    white-space: normal;
+  }
+
+  [data-theme='wire'] .scoring__layout > div:first-child {
+    position: static;
+  }
+}

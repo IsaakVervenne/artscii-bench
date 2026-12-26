@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>media-input fail</title>
+<style>html,body{margin:0;height:100%;background:#06060c;overflow:hidden}canvas{display:block}
+input{position:fixed;top:8px;left:8px;opacity:0.6}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// A media piece without a file input: it cannot be given a file at all.
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+function fit() { c.width = innerWidth; c.height = innerHeight; }
+fit();
+addEventListener("resize", fit);
+function demo(t) {
+  ctx.fillStyle = "#06060c";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = "14px monospace";
+  const cx = c.width / 2;
+  const cy = c.height / 2;
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2 + t * 0.001;
+    const r = Math.min(c.width, c.height) * 0.3;
+    ctx.fillStyle = `hsl(${(i * 7 + t * 0.05) % 360} 80% 60%)`;
+    ctx.fillText("#", cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+  }
+}
+function frame(t) { demo(t); requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script></body></html>

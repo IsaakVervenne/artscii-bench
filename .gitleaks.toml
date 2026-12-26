@@ -1,0 +1,7 @@
+# gitleaks' default rules, minus one false positive: a settings key compared as `p.key === 'limits.…'`.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "names of settings, not secrets"
+regexes = ['''^(?:limits|run|judge|host|timeouts)\.[A-Za-z0-9]+$''']

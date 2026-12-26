@@ -1,0 +1,41 @@
+{
+  "name": "artscii",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "apps/server",
+    "packages/shared",
+    "runner",
+    "workers/capture"
+  ],
+  "engines": {
+    "node": ">=24.9.0 <25"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names server,web,capture --prefix-colors blue,magenta,green \"npm run dev -w @artscii/server\" \"npm run dev -w @artscii/web\" \"npm run dev -w @artscii/capture\"",
+    "demo": "node --env-file-if-exists=.env apps/server/src/examples/demo.ts",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "prompts:release": "node apps/server/src/prompts/release.ts",
+    "rubrics:release": "node apps/server/src/scores/release.ts",
+    "auth": "node --env-file-if-exists=.env apps/server/src/auth/cli.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.2",
+    "concurrently": "10.0.7",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.0"
+  }
+}

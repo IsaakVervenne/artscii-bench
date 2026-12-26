@@ -1,0 +1,124 @@
+/* The account table. Cards, hints and problems come from the settings markup and its theme rules; the
+   designed themes skin this table with the token and results tables (themes/panel.css, themes/wire.css). */
+.accounts__scroll {
+  max-width: 100%;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  /* The edit row's form takes its width from the visible part of the table (100cqw), not the whole table. */
+  container-type: inline-size;
+}
+
+.accounts__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.accounts__table th,
+.accounts__table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line-faint);
+  text-align: left;
+  vertical-align: top;
+}
+
+.accounts__nowrap,
+.accounts__usable {
+  white-space: nowrap;
+}
+
+.accounts__count {
+  text-align: right;
+}
+
+/* One `host / instance` per line. */
+.accounts__seen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A not-used account stays readable (no opacity, no strike): its last cell says it in words, in the warning ink
+   the launch dialog uses for the same mark. */
+.accounts__table tr[data-not-used] .accounts__usable {
+  color: var(--color-warn);
+}
+
+.accounts__problem-row td {
+  border-bottom: 1px solid var(--line-faint);
+}
+
+/* The label with its Edit button; the button drops under a long label instead of widening the column. */
+.accounts__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.accounts__edit-button {
+  font-size: 0.9em;
+}
+
+/* The edit row under an account: the fields side by side, each with its refusal right under it. */
+.accounts__edit-row td {
+  border-bottom: 1px solid var(--line-faint);
+}
+
+/* On a phone the table is wider than the screen and scrolls. The form stays as wide as the visible part (less the
+   cell's padding, 1rem a side in the designed themes) and sticks to its left edge, so the fields, Save and the
+   help line are on screen without scrolling the table sideways. */
+.accounts__edit {
+  display: grid;
+  gap: 0.5rem;
+  position: sticky;
+  left: 0;
+  max-width: calc(100cqw - 2rem);
+}
+
+.accounts__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1.5rem;
+}
+
+.accounts__field {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+
+.accounts__field label {
+  font-weight: bold;
+}
+
+.accounts__field input {
+  width: 18rem;
+  max-width: 100%;
+}
+
+.accounts__field input[type='number'] {
+  width: 6rem;
+}
+
+/* A refusal is as wide as its field and wraps, so the next field does not move away. */
+.accounts__field-problem {
+  max-width: 18rem;
+  margin: 0;
+  color: var(--color-danger);
+  /* The designed themes' table text is small; 0.9em of it went under the 12px minimum. */
+  font-size: max(0.9em, 12px);
+}
+
+/* The buttons line up with the inputs: one label line down, whether or not a refusal sits under a field. */
+.accounts__edit-actions {
+  padding-top: calc(1lh + 0.25rem);
+}
+
+/* `.settings__hint` sits in column 2 of a settings grid; here it is the form's own line under the fields. */
+.accounts__edit .accounts__edit-hint {
+  grid-column: 1 / -1;
+  max-width: 48rem;
+}

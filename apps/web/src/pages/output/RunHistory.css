@@ -1,0 +1,117 @@
+/* The rounds of a run and the follow-up box, under a single output. Two columns where there is room:
+   the chain beside the box, so a long history does not push the box out of sight. */
+.run-history {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1rem 2rem;
+  align-items: start;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-faint);
+}
+
+.run-history h3 {
+  margin: 0 0 0.75rem;
+}
+
+.run-history__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-history__item {
+  padding: 0.5rem 0 0.5rem 0.75rem;
+  border-left: 3px solid var(--line-faint);
+}
+
+.run-history__item + .run-history__item {
+  margin-top: 0.25rem;
+}
+
+.run-history__item--current {
+  border-left-color: currentColor;
+}
+
+.run-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.run-history__round {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.run-history__what {
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-history__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.run-history__text {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.run-history__error {
+  margin: 0.35rem 0 0;
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
+.run-history__compare {
+  margin: 0.75rem 0 0;
+}
+
+.run-history__followup {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.run-history__followup h3 {
+  margin-bottom: 0;
+}
+
+.run-history__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.run-history__followup textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+.run-history__message {
+  white-space: pre-wrap;
+}
+
+.run-history__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.run-history__hint,
+.run-history__this {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-size: 0.9em;
+}
+
+.run-history__hint {
+  margin: 0;
+}

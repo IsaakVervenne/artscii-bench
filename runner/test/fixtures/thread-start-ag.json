@@ -1,0 +1,28 @@
+{
+  "command": [
+    "t3",
+    "thread",
+    "start",
+    "--provider",
+    "antigravity",
+    "--model",
+    "gemini-4-neon",
+    "--option",
+    "thought_level=low",
+    "--title",
+    "ArtSCII spike ag",
+    "--json",
+    "runs\\ag",
+    "-"
+  ],
+  "stdin": "Write a file named index.html in your current working directory. It must be one self-contained HTML page that shows the word hi. Do nothing else. Then reply with exactly one line: the absolute path of your current working directory, as reported by a shell command such as pwd.",
+  "exitCode": 0,
+  "signal": null,
+  "wallMs": 2118,
+  "stdout": {
+    "threadId": "mcp:c9ab0c79-1a4e-4a53-8dda-522961d89584",
+    "projectId": "7dce3f57-f8f6-48cf-8086-cf8b63eb25ac",
+    "runId": "run:thread:mcp%3A9e72da26-eaeb-4a97-b40a-55ad2b4ff323:ordinal:1"
+  },
+  "stderr": null
+}

@@ -1,0 +1,32 @@
+/* The sign-in page reuses the settings field markup, so every theme skins it as it skins a preset card. Here
+   the label sits above the field, so a whole token (78 characters) fits in it, also as Plain's wider password
+   dots. */
+.sign-in {
+  max-width: 56rem;
+}
+
+.sign-in .settings__setting {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sign-in .settings__hint,
+.sign-in .settings__problems {
+  grid-column: 1;
+}
+
+.sign-in__token {
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-mono);
+}
+
+.render-probe {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+}
+
+.render-probe__origin {
+  white-space: nowrap;
+}

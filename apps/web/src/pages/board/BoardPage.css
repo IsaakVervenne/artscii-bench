@@ -1,0 +1,200 @@
+.board__stream {
+  font-size: 0.9em;
+  color: color-mix(in srgb, currentColor 80%, transparent);
+}
+
+.board__stream[data-stream='reconnecting'] {
+  color: var(--color-warn);
+}
+
+.board__hosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.board__hosts li {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+}
+
+.board__hosts li[data-state='online'] {
+  border-left-color: var(--color-ok-ink);
+}
+
+.board__hosts li[data-state='offline'] {
+  border-left-color: var(--color-danger);
+}
+
+.board__archive,
+.board__batch {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+}
+
+/* Full info, not a 70 % mix of it: the mix fell under 3:1 on the white and the dark page. */
+.board__batch[data-marked] {
+  border-color: var(--color-info);
+  border-width: 2px;
+}
+
+.board__archive h3,
+.board__batch h3 {
+  margin: 0 0 0.5rem;
+}
+
+.board__counts,
+.board__note {
+  margin: 0 0 0.75rem;
+}
+
+.board__runs {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.board__runs th,
+.board__runs td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line-hair);
+}
+
+.board__effort {
+  display: block;
+}
+
+.board__status {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}
+
+.board__status[data-status='queued'] {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.board__status[data-status='running'] {
+  color: var(--color-info);
+}
+
+.board__status[data-status='done'] {
+  color: var(--color-ok-ink);
+}
+
+.board__status[data-status='failed'] {
+  color: var(--color-danger);
+}
+
+.board__status[data-status='abandoned'],
+.board__status[data-status='needs-approval'] {
+  color: var(--color-warn);
+}
+
+.board__advice {
+  color: var(--color-warn);
+}
+
+.board__problem {
+  color: var(--color-danger);
+}
+
+.board__line {
+  font-size: 0.9em;
+  color: color-mix(in srgb, currentColor 80%, transparent);
+}
+
+.board__hint {
+  font-size: 0.9em;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+/* A judge run's tag in front of its prompt. The word carries the meaning; the border only groups it. */
+.board__kind {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.25rem;
+  font-size: 0.9em;
+}
+
+.board__score {
+  font-variant-numeric: tabular-nums;
+}
+
+.board__thread {
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
+/* "Start anyway". The warning colour marks what passed the limit gate; the words carry the meaning. */
+.board__over-limit,
+.board__late {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: var(--color-warn);
+  font-size: max(0.9em, 12px);
+  white-space: nowrap;
+}
+
+.board__over-limit-note,
+.board__late-note {
+  color: var(--color-warn);
+}
+
+.board__start-anyway {
+  margin-top: 0.35rem;
+}
+
+.board__confirm {
+  max-width: 36rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-warn);
+}
+
+.board__confirm p {
+  margin: 0 0 0.5rem;
+}
+
+.board__confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.board__start-anyway .board__problem {
+  margin: 0.35rem 0 0;
+}
+
+@media (max-width: 48rem) {
+  .board__runs thead {
+    display: none;
+  }
+
+  .board__runs tr,
+  .board__runs td {
+    display: block;
+  }
+
+  .board__runs tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line-hair);
+  }
+
+  .board__runs td {
+    border: 0;
+    padding: 0.1rem 0;
+  }
+}
