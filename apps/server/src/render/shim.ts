@@ -13,11 +13,9 @@ export const SHIM_SCRIPT =
 
 // Built from a char code: an escaped BOM in source is easy to lose to a tool that unescapes it.
 const BOM = String.fromCharCode(0xfeff);
-// A comment as the tokenizer ends it: `<!-->` and `<!--->` are complete, and `--!>` closes one too. A
-// plain `<!--[\s\S]*?-->` would skip over a script that runs after `<!-->`.
-export const COMMENT = String.raw`<!--(?:>|->|[\s\S]*?--!?>)`;
-const LEADING_DOCTYPE = new RegExp(String.raw`^${BOM}?(?:\s|${COMMENT})*<!doctype\b[^>]*>`, 'i');
-const SPACE_OR_COMMENT = new RegExp(String.raw`(?:\s|${COMMENT})*`, 'y');
+const DOCTYPE = /<!doctype\b[^>]*>/iy;
+const SPACE = /\s*/y;
+const COMMENT_END = /--!?>/g;
 
 // Sticky pieces of the HTML tokenizer's start-tag states (WHATWG HTML 13.2.5). A regex over whole tags
 // gets quotes wrong: the tokenizer treats a quote as a delimiter only right after `=`, so in
@@ -40,6 +38,39 @@ export interface StartTag {
 function stickyMatch(re: RegExp, html: string, at: number): string | null {
   re.lastIndex = at;
   return re.exec(html)?.[0] ?? null;
+}
+
+/**
+ * How many characters a scan may read again before it gives up on a file. Real HTML needs a small part of this; without
+ * a limit, a file full of tags that never close is read to its end once for each of them.
+ */
+export function rereadBudget(html: string): number {
+  return 2_000_000 + 4 * html.length;
+}
+
+/**
+ * Index just past the comment whose `<!--` is at `start`, or -1 when nothing closes it. It ends where the
+ * tokenizer ends it: `<!-->` and `<!--->` are complete, and `--!>` closes one too. Looking for `-->` alone would
+ * skip over a script that runs after `<!-->`.
+ *
+ * Keep this out of a larger pattern. There a comment can stretch past its end to make the rest match, which takes
+ * exponential time on a row of comments and jumps over a script between two of them.
+ */
+export function commentEnd(html: string, start: number): number {
+  const body = start + '<!--'.length;
+  if (html.startsWith('>', body)) return body + 1;
+  if (html.startsWith('->', body)) return body + 2;
+  COMMENT_END.lastIndex = body;
+  return COMMENT_END.test(html) ? COMMENT_END.lastIndex : -1;
+}
+
+function skipSpaceAndComments(html: string, at: number): number {
+  for (let i = at; ;) {
+    i += stickyMatch(SPACE, html, i)?.length ?? 0;
+    const end = html.startsWith('<!--', i) ? commentEnd(html, i) : -1;
+    if (end < 0) return i;
+    i = end;
+  }
 }
 
 /**
@@ -104,26 +135,29 @@ function isRefreshMeta(tag: StartTag): boolean {
 
 const META_OPEN = /<meta(?=[\t\n\f\r />])/gi;
 
-function stripOnce(html: string): string {
-  let out = '';
-  let copied = 0;
-  for (const m of html.matchAll(META_OPEN)) {
-    if (m.index < copied) continue;
-    const tag = readStartTag(html, m.index);
-    if (!tag || !isRefreshMeta(tag)) continue;
-    out += html.slice(copied, m.index);
-    copied = tag.end;
-  }
-  return out + html.slice(copied);
-}
-
-/** Drops every `<meta http-equiv="refresh">`, which navigates the frame without any script. */
+/**
+ * Drops every `<meta http-equiv="refresh">`, which navigates the frame without any script. A file that would take too
+ * long, with thousands of unclosed or nested tags, loses all its `<meta>` tags instead.
+ */
 export function stripMetaRefresh(html: string): string {
+  let budget = rereadBudget(html);
   // Repeat until nothing changes: removing `<meta http-equiv=refresh>` from
   // `<me<meta http-equiv=refresh>ta http-equiv=refresh>` leaves a new refresh tag behind.
   for (let previous = ''; previous !== html;) {
     previous = html;
-    html = stripOnce(html);
+    budget -= html.length;
+    let out = '';
+    let copied = 0;
+    for (const m of html.matchAll(META_OPEN)) {
+      if (m.index < copied) continue;
+      if (budget < 0) return html.replace(META_OPEN, '<x-meta');
+      const tag = readStartTag(html, m.index);
+      budget -= (tag?.end ?? html.length) - m.index;
+      if (!tag || !isRefreshMeta(tag)) continue;
+      out += html.slice(copied, m.index);
+      copied = tag.end;
+    }
+    html = out + html.slice(copied);
   }
   return html;
 }
@@ -135,11 +169,13 @@ export function stripMetaRefresh(html: string): string {
  * page runs (a script, or an `onerror` on an element).
  */
 export function injectShim(html: string): string {
-  const doctype = LEADING_DOCTYPE.exec(html);
-  let insertAt = doctype ? doctype[0].length : html.startsWith(BOM) ? 1 : 0;
+  let insertAt = html.startsWith(BOM) ? 1 : 0;
+  const first = skipSpaceAndComments(html, insertAt);
+  const doctype = stickyMatch(DOCTYPE, html, first);
+  if (doctype !== null) insertAt = first + doctype.length;
 
   for (let i = insertAt; ;) {
-    i += stickyMatch(SPACE_OR_COMMENT, html, i)?.length ?? 0;
+    i = skipSpaceAndComments(html, i);
     const tag = readStartTag(html, i);
     if (tag?.name === 'html') {
       i = insertAt = tag.end;

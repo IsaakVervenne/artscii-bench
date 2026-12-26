@@ -24,6 +24,7 @@ learn which model it is scored against.
 | No fullscreen permission | The page around the piece goes fullscreen, never the piece itself, so it cannot draw a fake browser bar | `apps/web/src/components/OutputFrame.browser.test.ts` |
 | State changes need a header | Every write to the API needs `X-ArtSCII-Request: 1`, which a sandboxed frame or a form cannot send | `apps/server/src/security/` |
 | Blind scoring | The scoring page gets a handle per session, never an id, a time or a model name | `apps/server/src/scores/blind-network.browser.test.ts` |
+| Bounded reading | The server reads a piece to add the shim and to run its checks. The work is capped, so a crafted piece cannot hang the app; the slowest one known takes about 2 seconds at 2 MB | `apps/server/src/render/shim.test.ts`, `apps/server/src/checks/static.test.ts` |
 | Capture worker | Screenshots and clips come from a separate browser that blocks every request except the piece's own link and resolves no other host name | `workers/capture/src/harness/guard.browser.test.ts` |
 
 `apps/server/test/fixtures/hostile/hostile.html` is a piece that tries storage, `fetch`, WebSockets, WebRTC, pop-ups,

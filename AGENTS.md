@@ -34,6 +34,8 @@ erasable syntax is allowed (no `enum`, no `namespace`).
   send data out.
 - Load a piece in the capture browser only through its signed link, behind `workers/capture/src/harness/guard.ts`.
 - Do not paste an output's source into an agent's prompt. A judge gets it as a file marked untrusted.
+- A pattern that reads a piece must take linear time on any input, and comments end only through `commentEnd()`. The API
+  shares its process with the render listener and the static checks, so one slow pattern hangs all of it.
 - Start Chromium and ffmpeg with `childEnv()`, never with the whole environment, which can hold tokens.
 
 **Honest results**

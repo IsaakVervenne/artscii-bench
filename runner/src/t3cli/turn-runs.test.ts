@@ -58,7 +58,7 @@ describe('waitsInT3', () => {
 });
 
 describe('turnRunIds', () => {
-  it('takes the runs T3 started itself as the turn’s, as on run 01M90WSXQPZZVMBHADPF6Y8AA1', () => {
+  it('takes the runs T3 started itself as the turn’s, as on run 01J00000000000000000000002', () => {
     const s = show(
       [
         { role: 'user', runId: run(1), text: 'Make an owl.' },
@@ -77,7 +77,7 @@ describe('turnRunIds', () => {
         { role: 'user', runId: run(1), text: 'Make an owl.' },
         { role: 'assistant', runId: run(1), text: 'Waiting.' },
         { role: 'assistant', runId: run(2), text: 'Done.' },
-        { role: 'user', runId: run(3), text: 'show the html here rendered' },
+        { role: 'user', runId: run(3), text: 'open the finished page for me' },
         { role: 'assistant', runId: run(3), text: 'Here it is.' },
       ],
       { latestRunId: run(4) },

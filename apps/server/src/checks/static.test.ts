@@ -27,7 +27,7 @@ const whats = (r: CheckResultUpload, key: string) =>
 describe('static checks on their fixtures', () => {
   it('single-file passes a file that only uses data:, fragments and comments', () => {
     const r = check(fixture('single-file', 'pass'))['single-file'];
-    expect(r).toMatchObject({ status: 'pass', value: 0, checkerVersion: 1 });
+    expect(r).toMatchObject({ status: 'pass', value: 0, checkerVersion: 2 });
   });
 
   it('single-file fails every kind of outside reference, entities and srcdoc included', () => {
@@ -109,6 +109,13 @@ describe('static check details', () => {
     expect(urls.sort()).toEqual(['b.png', 'c.css', 'd.png']);
   });
 
+  it('reads quoted, bare and unclosed url() values', () => {
+    const urls = (css: string) => cssUrls(css).map((u) => u.url);
+    expect(urls('url( a b  ) url("a)b" ) url( ) url("a" b)')).toEqual(['a b', 'a)b', '', '"a" b']);
+    expect(urls(`url(a) url('b`)).toEqual(['a']);
+    expect(urls('url(url(a)')).toEqual(['url(a']);
+  });
+
   it('reads srcset candidates the way the HTML spec does, data: commas included', () => {
     expect(srcsetUrls('data:image/gif;base64,R0lG= 1x, https://a.example/b.png 2x')).toEqual([
       'data:image/gif;base64,R0lG=',
@@ -177,5 +184,37 @@ describe('static check details', () => {
     const r = check(html)['single-file'];
     expect(r.value).toBe(30);
     expect(r.details.references).toHaveLength(MAX_FINDINGS);
+  });
+});
+
+describe('static checks on a hostile file', () => {
+  /** Far above what these inputs take (under 0.5 s) and far below what a slow pattern took (about 10 s or more). */
+  const SLOW_MS = 5000;
+
+  it.each([
+    ['spaces in url(', `<style>url(${' '.repeat(4000)}</style>`],
+    ['url( without an end', `<style>${'url('.repeat(60_000)}</style>`],
+    ['image-set( without an end', `<style>${'image-set('.repeat(35_000)}</style>`],
+    ['spaces inside a URL', `<a href="#x${' '.repeat(120_000)}x">`],
+    ['commas inside a srcset', `<img srcset="#x${','.repeat(120_000)}x,">`],
+    ['spaces after location', `<script>location${' '.repeat(120_000)}x</script>`],
+    ['a row of comments', '<!--a-->'.repeat(100_000)],
+  ])('stays fast on %s and finds nothing', { timeout: 60_000 }, (_, html) => {
+    const start = performance.now();
+    const r = check(html, 10_000);
+    expect(performance.now() - start).toBeLessThan(SLOW_MS);
+    expect([r['single-file'].status, r['no-navigation'].status]).toEqual(['pass', 'pass']);
+  });
+
+  it.each([
+    ['tags that never close', '<a b='.repeat(8000)],
+    ['raw text nested in <svg>', `<svg>${'<style>'.repeat(50_000)}`],
+  ])('gives up on %s instead of passing it', { timeout: 60_000 }, (_, html) => {
+    const start = performance.now();
+    const r = check(html, 10_000);
+    expect(performance.now() - start).toBeLessThan(SLOW_MS);
+    expect(r['single-file']).toMatchObject({ status: 'fail', value: 1 });
+    expect(whats(r['single-file'], 'references')).toEqual(['markup too tangled to check']);
+    expect(r['no-navigation'].status).toBe('warn');
   });
 });

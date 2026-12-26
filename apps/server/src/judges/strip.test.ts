@@ -74,4 +74,15 @@ describe('the judge stripper', () => {
     stripSource(hostile);
     expect(Date.now() - started).toBeLessThan(1000);
   });
+
+  it('stays fast on unclosed meta tags and on a long number in a name', { timeout: 60_000 }, () => {
+    for (const hostile of ['<meta '.repeat(45_000), `phi-${'1'.repeat(70_000)}__`]) {
+      const started = Date.now();
+      expect(stripSource(hostile).text).toBe(hostile);
+      expect(Date.now() - started).toBeLessThan(5000);
+    }
+    expect(stripSource('phi-4, phi-35b and phi-3-mini').text).toBe(
+      `${REDACTED}, ${REDACTED} and ${REDACTED}`,
+    );
+  });
 });

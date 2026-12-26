@@ -114,4 +114,12 @@ describe('collectManualAnswer', () => {
     collectManualAnswer('<!--'.repeat(200_000));
     expect(performance.now() - start).toBeLessThan(1000);
   });
+
+  it('stays fast on a long fence line that cannot open a fence', { timeout: 60_000 }, () => {
+    for (const mark of ['`', '~']) {
+      const start = performance.now();
+      collectManualAnswer(`${mark.repeat(100_000)}\u2028`);
+      expect(performance.now() - start).toBeLessThan(5000);
+    }
+  });
 });

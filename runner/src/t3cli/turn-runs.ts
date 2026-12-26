@@ -1,7 +1,7 @@
 // One turn can span several T3 runs. When the agent ends its run while a background task it started is still
 // going (`t3_background_wait`, a background shell), T3 shows the thread `waiting` with no active run, and once the
-// task ends it starts a run of its own on the thread to hand the agent the result. Run 01M90WSXQPZZVMBHADPF6Y8AA1 on
-// 2026-12-04: run 1 ended waiting at 16:33:40, T3 started runs 2 and 3 itself, and run 3 wrote the finished piece.
+// task ends it starts a run of its own on the thread to hand the agent the result. In run 01J00000000000000000000002,
+// run 1 ended waiting, T3 started runs 2 and 3 itself, and run 3 wrote the finished piece.
 //
 // What tells such a run from one that someone's message started is `thread show`'s messages: a message sent in T3,
 // by the runner or by the user, is listed as a `user` message carrying the run id it started; the runs T3 starts

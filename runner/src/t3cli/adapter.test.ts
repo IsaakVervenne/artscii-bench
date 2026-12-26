@@ -240,7 +240,7 @@ describe('T3CliAdapter against the fake t3 CLI', { timeout: 30_000 }, () => {
     });
   });
 
-  describe('a turn that waits on a background task (run 01M90WSXQPZZVMBHADPF6Y8AA1)', () => {
+  describe('a turn that waits on a background task (run 01J00000000000000000000002)', () => {
     const timeouts = { agenticMs: 60_000, oneShotMs: 30_000, approvalGraceMs: 20_000 };
     const DRAFT = '<!DOCTYPE html>\n<html><body>draft</body></html>\n';
 
@@ -415,7 +415,7 @@ describe('T3CliAdapter against the fake t3 CLI', { timeout: 30_000 }, () => {
 
     it('takes a state file written without late fields as a candidate and collects its turn', async () => {
       const handle = await abandonedWithoutMcp();
-      // The shape of run 01M8YMXCQN9ED8PK1KZBMWR370's file on studio: written before the late fields existed.
+      // The shape of run 01J00000000000000000000001's file on studio: written before the late fields existed.
       const file = stateFile(h.root, handle.runId);
       const old = JSON.parse(readFileSync(file, 'utf8')) as {
         turns: Record<string, unknown>[];
@@ -450,7 +450,7 @@ describe('T3CliAdapter against the fake t3 CLI', { timeout: 30_000 }, () => {
       expect(h.mcp.calls).toEqual([]);
     });
 
-    describe('a later message on the thread (run 01M8YMXCQN9ED8PK1KZBMWR370)', () => {
+    describe('a later message on the thread (run 01J00000000000000000000001)', () => {
       const OWN_DONE = '2026-11-27T10:02:00.000Z';
       const LATER_START = '2026-11-27T14:00:00.000Z';
 
@@ -485,7 +485,7 @@ describe('T3CliAdapter against the fake t3 CLI', { timeout: 30_000 }, () => {
           s.threads[0]!.messages.push({
             role: 'user',
             runId: later,
-            text: 'show the html here rendered',
+            text: 'open the finished page for me',
           });
         });
 

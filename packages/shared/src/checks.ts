@@ -99,11 +99,12 @@ export const MEDIA_MIN_GAIN = 0.2;
 export const CHECKS: readonly CheckDefinition[] = [
   {
     id: 'single-file',
-    version: 1,
+    // Version 2 stops reading a file whose unclosed tags or nested raw text would take minutes, and fails it.
+    version: 2,
     place: 'static',
     hard: true,
     unit: 'external references',
-    rule: 'fail when an attribute (src, href, srcset, poster, action, ...) or a CSS url() or @import points anywhere but data:, blob: or a fragment',
+    rule: 'fail when an attribute (src, href, srcset, poster, action, ...) or a CSS url() or @import points anywhere but data:, blob: or a fragment, or when the markup is too tangled to check',
   },
   {
     id: 'size',
@@ -115,11 +116,12 @@ export const CHECKS: readonly CheckDefinition[] = [
   },
   {
     id: 'no-navigation',
-    version: 1,
+    // Version 2 stops where `single-file` does, and warns.
+    version: 2,
     place: 'static',
     hard: false,
     unit: 'findings',
-    rule: 'warn on a location assignment, window.open, <meta http-equiv="refresh">, or a dns-prefetch, preconnect, prefetch or prerender link',
+    rule: 'warn on a location assignment, window.open, <meta http-equiv="refresh">, or a dns-prefetch, preconnect, prefetch or prerender link, or when the markup is too tangled to check',
   },
   {
     id: 'no-network',

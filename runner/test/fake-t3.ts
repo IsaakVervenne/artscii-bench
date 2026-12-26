@@ -117,7 +117,7 @@ function poll(rec: FakeThreadRecord): void {
     rec.messages.push({ role: 'assistant', runId: String(t.latestRunId), text: rec.script.reply });
   }
   if (rec.script.continueWith) {
-    // Run 01M90WSXQPZZVMBHADPF6Y8AA1's thread was `waiting` with a task pending. No entry was recorded, so
+    // Run 01J00000000000000000000002's thread was `waiting` with a task pending. No entry was recorded, so
     // this one's shape is made up; the runner only counts them.
     t.status = 'waiting';
     t.pendingBackgroundTasks = [{ id: 'background-task-1', kind: 'shell' }];
