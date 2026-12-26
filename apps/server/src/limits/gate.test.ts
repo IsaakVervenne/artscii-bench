@@ -618,10 +618,10 @@ describe('limit gate', () => {
         )
         .all(jobId);
     // Claude 4 at 42 % in its 5 h window: NO-NEW from 40 %, SAVE stays at its default.
-    const cpNoNew = () => writeGlobalLayer(db, { 'limits.noNew5hPct': 40 }, at(0));
+    const fourNoNew = () => writeGlobalLayer(db, { 'limits.noNew5hPct': 40 }, at(0));
 
     it('lets the one job past NO-NEW once, while the other runs of the account stay queued', () => {
-      cpNoNew();
+      fourNoNew();
       const first = enqueue('notebook', 'claudeAgent');
       const second = enqueue('notebook', 'claudeAgent');
       override(second, 'run-2');
@@ -653,7 +653,7 @@ describe('limit gate', () => {
     });
 
     it("still holds the account's max_parallel", () => {
-      cpNoNew();
+      fourNoNew();
       const a = enqueue('notebook', 'claudeAgent');
       const b = enqueue('studio', 'claudeAgent_claude_4');
       override(a, 'run-1');
@@ -677,7 +677,7 @@ describe('limit gate', () => {
     });
 
     it('is one-shot: a job given back to the queue waits on the gate again', () => {
-      cpNoNew();
+      fourNoNew();
       const job = enqueue('notebook', 'claudeAgent');
       override(job, 'run-1');
       expect(queue.claimRun('runner', 'notebook')?.jobId).toBe(job);

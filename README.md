@@ -100,8 +100,8 @@ setup. CI has jobs for Ubuntu and Windows. macOS has not been tried.
 
 I looked for existing tools in December 2026. One of these may suit you better:
 
-- [Intelligence](https://intelligence.ai), formerly Design Arena, is a public site where many people vote blind between models, with ASCII art
-  as one of the categories. Use it to see what other people prefer, without running anything.
+- [Design Arena](https://intelligence.ai), by Intelligence, is a public site where many people vote blind between
+  models, with ASCII art as one of the categories. Use it to see what other people prefer, without running anything.
 - [Komparator](https://github.com/riffi/komparator) is a smaller local app for collecting HTML answers and rating them in
   pairs, with any prompt. It has a [version to try online](https://llm-komparator.vercel.app/).
 
